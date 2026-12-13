@@ -1,0 +1,73 @@
+#!/usr/bin/env bash
+# Oak Stack CLI.
+#   Authoring machine (in a clone):  oak build | bump | check | release [patch|minor|major]
+#   Any device:                      oak update | doctor
+# On a device without a clone, run it from Claude Code's marketplace copy:
+#   ~/.claude/plugins/marketplaces/oakstack/scripts/oak update
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+MP="oakstack"
+PLUGIN="oak@$MP"
+GENERATED=(skills agents docs/harness docs/guide licenses)
+
+die() { echo "oak: $*" >&2; exit 1; }
+version() { node -p "require('$1').version"; }
+
+cmd_build() { node "$ROOT/scripts/build.mjs"; }
+
+cmd_check() {  # generated output matches sources (CI runs this)
+  cmd_build
+  git -C "$ROOT" diff --exit-code --stat -- "${GENERATED[@]}" \
+    || die "generated files are stale: run 'oak build' and commit"
+  if command -v claude >/dev/null; then claude plugin validate "$ROOT"; fi
+}
+
+cmd_bump() {  # move upstream submodules to their latest, then rebuild
+  git -C "$ROOT" submodule update --init --remote --depth 1 vendor/mattpocock-skills vendor/cursor-plugins
+  cmd_build
+  git -C "$ROOT" --no-pager diff --stat -- vendor "${GENERATED[@]}"
+  echo "Review the diff, then: oak release minor"
+}
+
+cmd_release() {  # bump plugin version and commit; pushing is up to you
+  local part="${1:-patch}" file="$ROOT/.claude-plugin/plugin.json"
+  cmd_check
+  local new
+  new="$(node -e "
+    const fs=require('fs'); const f='$file'; const j=JSON.parse(fs.readFileSync(f));
+    const v=j.version.split('.').map(Number); const i={major:0,minor:1,patch:2}['$part'];
+    if(i===undefined) process.exit(2); v[i]++; for(let k=i+1;k<3;k++) v[k]=0;
+    j.version=v.join('.'); fs.writeFileSync(f, JSON.stringify(j,null,2)+'\n'); console.log(j.version);
+  ")" || die "usage: oak release [patch|minor|major]"
+  git -C "$ROOT" add -A -- .claude-plugin vendor src oak.config.mjs scripts "${GENERATED[@]}"
+  git -C "$ROOT" commit -m "release: oak v$new"
+  echo "Committed v$new. Push to main to ship; devices pick it up on their next interactive session."
+}
+
+cmd_update() {  # pull the latest release onto this device now
+  command -v claude >/dev/null || die "claude not found"
+  claude plugin marketplace update "$MP"
+  claude plugin update "$PLUGIN"
+  echo "Restart Claude Code, or run /reload-plugins in open sessions."
+}
+
+cmd_doctor() {  # installed version vs latest published
+  command -v claude >/dev/null || die "claude not found"
+  local installed latest clone="$HOME/.claude/plugins/marketplaces/$MP"
+  installed="$(claude plugin list --json | node -e "
+    let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{
+      const p=JSON.parse(s).find(p=>p.id==='$PLUGIN'); console.log(p?p.version:'not-installed')})")"
+  [ -d "$clone/.git" ] || die "marketplace '$MP' not added: claude plugin marketplace add RussOakham/oakstack"
+  git -C "$clone" fetch -q origin 2>/dev/null || echo "oak: warning: could not reach origin; comparing with the local copy"
+  latest="$(git -C "$clone" show "origin/HEAD:.claude-plugin/plugin.json" 2>/dev/null | node -p "JSON.parse(require('fs').readFileSync(0)).version" 2>/dev/null || version "$clone/.claude-plugin/plugin.json")"
+  echo "installed: $installed"
+  echo "latest:    $latest"
+  if [ "$installed" = "$latest" ]; then echo "OK"; else echo "DRIFT: run 'oak update'"; exit 3; fi
+}
+
+case "${1:-}" in
+  build|check|bump|update|doctor) "cmd_$1" ;;
+  release) cmd_release "${2:-patch}" ;;
+  *) sed -n '2,6p' "$0"; exit 2 ;;
+esac

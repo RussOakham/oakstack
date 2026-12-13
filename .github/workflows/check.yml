@@ -1,0 +1,31 @@
+name: check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Generated files match sources
+        run: scripts/oak check
+      - name: Plugin version bumped when the plugin changes
+        if: github.event_name == 'pull_request'
+        run: |
+          base="origin/${{ github.base_ref }}"
+          if git diff --quiet "$base"...HEAD -- skills agents docs/harness docs/guide .claude-plugin; then
+            echo "plugin unchanged"; exit 0
+          fi
+          old="$(git show "$base:.claude-plugin/plugin.json" | node -p 'JSON.parse(require("fs").readFileSync(0)).version')"
+          new="$(node -p 'require("./.claude-plugin/plugin.json").version')"
+          echo "base $old -> head $new"
+          [ "$old" != "$new" ] || { echo "::error::plugin changed but version is still $old. Run scripts/oak release."; exit 1; }

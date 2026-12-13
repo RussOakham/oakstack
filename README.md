@@ -1,2 +1,67 @@
-# oakstack
-Vendor-neutral portable agent/SDLC kit — contracts, workflows, and harness adapters (Oakstack).
+# Oak Stack
+
+A personal software delivery lifecycle as one Claude Code plugin, `oak`. It combines:
+
+- [Matt Pocock's skills](https://github.com/mattpocock/skills) for wayfinding, alignment, scoping and tickets.
+- [pstack](https://github.com/cursor/plugins/tree/main/pstack) (`poteto-mode`) for build, verification, review and shipping.
+- Oak's own skills (`oak`, `setup`, `build`, `review`, `coordinator`) that join them, with one rule: **the main thread coordinates; subagents do the work.**
+
+## Install
+
+```text
+/plugin marketplace add RussOakham/oakstack
+/plugin install oak@oakstack
+```
+
+Turn on auto-update: `/plugin` → Marketplaces → `oakstack` → Enable auto-update. Or declare it in `~/.claude/settings.json`:
+
+```json
+{
+  "extraKnownMarketplaces": {
+    "oakstack": { "source": { "source": "github", "repo": "RussOakham/oakstack" }, "autoUpdate": true }
+  },
+  "enabledPlugins": { "oak@oakstack": true }
+}
+```
+
+If you also have pstack or `mattpocock-skills` installed, turn them off: Oak ships both.
+
+## Use
+
+1. `/oak:setup` once per repo (and once per device for model choices).
+2. `/oak:oak` whenever you're unsure what's next.
+
+| Phase | Command |
+|---|---|
+| Wayfind a big, foggy effort | `/oak:wayfinder` |
+| Align on a change | `/oak:grill-with-docs` |
+| Scope | `/oak:to-spec`, `/oak:to-tickets` |
+| Build a ticket | `/oak:build <ticket>` |
+| Review | `/oak:review [base]` |
+| Ship | `/oak:poteto-mode open a pr` |
+
+## Updates
+
+Devices with auto-update on pick up a release during their next interactive session, and it applies on the next launch (or `/reload-plugins`). To update now, or to check for drift:
+
+```bash
+~/.claude/plugins/marketplaces/oakstack/scripts/oak update
+~/.claude/plugins/marketplaces/oakstack/scripts/oak doctor
+```
+
+## Develop
+
+The repo root is both the marketplace and the plugin. `skills/`, `agents/`, `docs/harness/`, `docs/guide/` and `licenses/` are **generated**: edit `oak.config.mjs` or `src/skills/`, never the output.
+
+```bash
+git clone --recurse-submodules https://github.com/RussOakham/oakstack
+scripts/oak build             # regenerate from vendor/ + src/
+scripts/oak bump              # move vendor/ to the latest upstream, rebuild
+scripts/oak release [patch]   # check, bump the plugin version, commit
+```
+
+Push to `main` to ship. CI fails if the generated files are stale or a change ships without a version bump.
+
+## License
+
+MIT. Upstream skills keep their own MIT licenses, copied to `licenses/`. `skills/.provenance.json` records which upstream commit each skill came from.

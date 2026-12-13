@@ -1,0 +1,9 @@
+{
+  "name": "oak",
+  "version": "0.1.0",
+  "description": "Oak Stack: a personal software delivery lifecycle. Matt Pocock's skills for wayfinding, alignment and scoping; pstack (poteto-mode) for build, verify and review; tied together with a coordinator pattern.",
+  "author": { "name": "Russell Oakham" },
+  "repository": "https://github.com/RussOakham/oakstack",
+  "license": "MIT",
+  "keywords": ["sdlc", "workflow", "skills", "pstack", "poteto-mode", "tdd", "code-review", "grilling"]
+}

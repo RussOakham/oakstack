@@ -1,0 +1,12 @@
+{
+  "name": "oakstack",
+  "owner": { "name": "Russell Oakham" },
+  "metadata": { "description": "Oak Stack: one plugin for the whole delivery lifecycle." },
+  "plugins": [
+    {
+      "name": "oak",
+      "source": "./",
+      "description": "Wayfind, grill, spec, ticket, build, verify, review and ship, with a coordinator main thread."
+    }
+  ]
+}
