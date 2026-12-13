@@ -24,7 +24,18 @@ Show the user what's present and what's missing in a short table.
 
 If `docs/agents/` is missing or the user wants to change it, read `../setup-matt-pocock-skills/SKILL.md` and follow it, using the survey instead of re-exploring. Recommended answers: the GitHub tracker when the remote is GitHub, otherwise local markdown; default triage labels; single-context domain docs.
 
-Then add one line under `## Agent skills` in the file it edited:
+**Instruction files: Oak overrides that skill's "Pick the file to edit" step. Don't ask the user which file.** `AGENTS.md` holds the instructions, so every harness reads one source; `CLAUDE.md` only imports it:
+
+| The repo has | Do |
+|---|---|
+| Neither | Create `AGENTS.md` with the `## Agent skills` block. Create `CLAUDE.md` containing only `@AGENTS.md`. |
+| `AGENTS.md` only | Edit `AGENTS.md`. Create `CLAUDE.md` containing only `@AGENTS.md`. |
+| Both | Edit `AGENTS.md`. If `CLAUDE.md` has no `@AGENTS.md` line, add it as the first line; leave the rest of `CLAUDE.md` alone. |
+| `CLAUDE.md` only | Ask once: move its content into a new `AGENTS.md` and replace it with `@AGENTS.md` (recommended), or keep `CLAUDE.md` as the only file and edit it. |
+
+`CLAUDE.md` keeps only Claude-specific notes, below the import. Claude Code reads an imported `AGENTS.md` once, even when it also loads `AGENTS.md` directly.
+
+Then add this under `## Agent skills` in `AGENTS.md`:
 
 ```markdown
 ### Oak Stack
