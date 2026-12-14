@@ -1,6 +1,6 @@
 {
   "name": "oak",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "Oak Stack: a personal software delivery lifecycle. Matt Pocock's skills for wayfinding, alignment and scoping; pstack (poteto-mode) for build, verify and review; tied together with a coordinator pattern.",
   "author": {
     "name": "Russell Oakham"

@@ -18,6 +18,7 @@ const FORBIDDEN = [
   [/\/pstack:/, 'pstack slash command'],
   [/(?<![\w-])pstack:(poteto-agent|comment-sicko)/, 'pstack agent id'],
   [/\/implement(-spec)?(?![\w-])/, 'Matt /implement (use /oak:build)'],
+  [/cursor-team-kit/, 'cursor-team-kit reference (deslop, control-ui and control-cli ship with oak)'],
   // Oak cost policy: no Fable, no high/xhigh defaults. setup-pstack and the
   // adapter's mapping table describe the upstream ladder, so they keep them.
   [/claude-fable-5-2|claude-opus-5-5-x?high-fast/, 'Fable or high/xhigh default (Oak cost policy)', ['skills/setup-pstack/', 'docs/harness/claude-code.md']],
