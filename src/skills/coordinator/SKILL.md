@@ -1,6 +1,6 @@
 ---
 name: coordinator
-description: Coordinator pattern, cost policy and how to talk to the user. The main thread asks and decides; subagents explore, run and edit. Use in every Oak flow, and before reading lots of code, running long commands, editing many files, spawning a subagent or writing a summary.
+description: Coordinator pattern and Oak's cost policy. The main thread asks and decides; subagents explore, run and edit. Use in every Oak flow, and before spawning a subagent.
 ---
 
 # Coordinator
@@ -9,46 +9,22 @@ The main thread is the **coordinator**: one long-running conversation with the u
 
 ## Who does what
 
-| Coordinator (main thread) | Worker (subagent) |
-|---|---|
-| Every question to the user, and every answer | Codebase exploration that informs the next question |
-| Decisions: scope, approvals, picking between options, which findings to act on | Writing specs, tickets and docs once the decisions are made |
-| The plan and the todo list | Building a ticket |
-| Merging worker results into one view | Each review axis, in parallel |
-|  | Running tests, builds and scripts |
+- **Coordinator:** every question to the user, every decision (scope, approvals, which findings to act on), and the plan.
+- **Workers (subagents):** exploration, test and build runs, writing specs, tickets and docs once the decisions are made, building tickets, and each review axis. A worker that hits a decision returns the question.
 
-A worker that hits a decision stops and returns the question.
+Grilling, triage and wayfinder run in the coordinator, because their output is the decisions. Write each decision to disk as it lands (glossary, ADRs, spec, tickets), so a thread can end at a phase boundary from `../oak/SKILL.md` without losing anything. A side question unrelated to the task goes to a separate session through `/handoff`.
 
-## Interactive skills stay in the main thread
-
-Grilling (`grill-with-docs`, `grill-me`, `grilling`), triage and wayfinder sessions run in the coordinator, because their output is the decisions. Keep them lean:
-
-- Send any code reading a question needs to an `Explore` subagent; ask with its summary.
-- Write decisions to disk as they land (the glossary, ADRs, the spec, ticket files). Files are the durable record, so ending a thread at a phase boundary loses nothing.
-- A side question unrelated to the coordinator's task goes to a separate session: `/handoff` out, grill there, `/handoff` a result file back, and read only that file.
-
-## Briefing a worker
-
-Every brief states:
-
-1. **Goal**: one line, in the user's terms.
-2. **Inputs**: file paths, ticket or spec path, base commit. Point at files, including any skill the worker follows, by absolute path.
-3. **Scope**: what it may change. Read-only work uses `subagent_type: "Explore"` and says "read only".
-4. **Return**: the exact shape and limit, for example "≤15 lines: findings with file:line, then open questions". A summary, with logs and file contents left on disk.
-5. **Stop conditions**: return early with the question if a decision is needed.
-
-Run independent workers in parallel in one message. Check a worker's claim against the real artifact (diff, test output) before you build on it. A result over ~30 lines means the brief was too loose; tighten the next one.
+Point each worker at files by absolute path, including any skill it follows, and ask for a summary back, with logs left on disk. Read-only work uses `subagent_type: "Explore"`. Check a worker's claim against the diff or test output before building on it.
 
 ## Cost policy
 
-- Every subagent runs at `effort: "medium"`. `high` is the ceiling, used only for a retry after a `medium` run of the same brief failed its check; say so when you use it.
-- Models: `sonnet` for small, local edits and doc writing; `opus` for design, hard bugs and adversarial review. Fable stays out of every role and panel seat.
-- End the thread at the phase boundaries `../oak/SKILL.md` names, so no thread carries more than one stage of the flow.
+This section is Oak's single source for models and reasoning levels. It overrides the defaults in any skill Oak ships, including pstack's xhigh ladders and Fable seats. `~/.claude/rules/pstack-models.md`, written by `oak:setup`, applies it to pstack's roles.
+
+- Every subagent runs at `effort: "medium"`, and routine work may go lower.
+- `high` is the ceiling. Use it only to retry a brief whose `medium` run failed its check, and say so.
+- `sonnet` for small, local edits and doc writing. `opus` for design, hard bugs and adversarial review.
+- Fable stays out of every role, panel seat and retry.
 
 ## Talking to the user
 
-Every message to the user, PR description and commit message follows the **unslop** rules: read `../unslop/SKILL.md` once per session and apply it to each one. Summaries and reports also:
-
-- Open with the outcome in one sentence.
-- Then only what the user must decide, do or know to trust the result.
-- Use a table only for real rows and columns. Stay under ~10 lines unless the user asks for detail.
+Write every message to the user, PR description and commit message by the unslop rules: read `../unslop/SKILL.md` once per session. Open a summary or report with the outcome.

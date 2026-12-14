@@ -4,7 +4,7 @@ description: "Use for \"interrogate\", \"adversarial review\", \"multi-model rev
 disable-model-invocation: true
 ---
 
-> **Oak cost policy:** subagents run at `medium` reasoning, on Opus or Sonnet in every role and panel seat; Fable stays out. Go to `high`, the ceiling, only after a `medium` run of the same brief failed its check, and say so.
+> **Oak:** Oak's cost policy overrides this skill's models and reasoning levels, including xhigh and Fable. Read the Cost policy section of the `coordinator` skill before you spawn a subagent.
 
 # Interrogate
 

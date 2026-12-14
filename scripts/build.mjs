@@ -19,9 +19,6 @@ const FORBIDDEN = [
   [/(?<![\w-])pstack:(poteto-agent|comment-sicko)/, 'pstack agent id'],
   [/\/implement(-spec)?(?![\w-])/, 'Matt /implement (use /oak:build)'],
   [/cursor-team-kit/, 'cursor-team-kit reference (deslop, control-ui and control-cli ship with oak)'],
-  // Oak cost policy: no Fable, no high/xhigh defaults. setup-pstack and the
-  // adapter's mapping table describe the upstream ladder, so they keep them.
-  [/claude-fable-5-2|claude-opus-5-5-x?high-fast/, 'Fable or high/xhigh default (Oak cost policy)', ['skills/setup-pstack/', 'docs/harness/claude-code.md']],
 ];
 
 const errors = [];
@@ -75,6 +72,22 @@ function injectNote(skillMd, note) {
   fs.writeFileSync(skillMd, `${head}\n${note}\n${s.slice(head.length)}`);
 }
 
+// Sets each key in `fields` in an agent's frontmatter (replacing or adding the
+// line), and replaces an existing `model:` line with `model`.
+function setFrontmatter(agentMd, fields = {}, model) {
+  const s = fs.readFileSync(agentMd, 'utf8');
+  const m = s.match(/^---\n([\s\S]*?\n)---\n/);
+  if (!m) return fail(`agentFrontmatter: ${path.relative(ROOT, agentMd)} has no frontmatter`);
+  let head = m[1];
+  if (model) head = head.replace(/^model:.*$/m, `model: ${model}`);
+  for (const [key, value] of Object.entries(fields)) {
+    const line = `${key}: ${value}`;
+    const re = new RegExp(`^${key}:.*$`, 'm');
+    head = re.test(head) ? head.replace(re, line) : `${head}${line}\n`;
+  }
+  fs.writeFileSync(agentMd, `---\n${head}---\n${s.slice(m[0].length)}`);
+}
+
 function listSkills(source) {
   if (source.skills !== '*') return source.skills.map((s) => (typeof s === 'string' ? { from: s } : s));
   const root = r(source.root);
@@ -113,6 +126,9 @@ for (const source of config.sources) {
     for (const f of fs.readdirSync(r(source.agents))) {
       copyTree(r(source.agents, f), r('agents', f));
       copied.push(r('agents', f));
+      if (f.endsWith('.md') && (source.agentFrontmatter || source.agentModel)) {
+        setFrontmatter(r('agents', f), source.agentFrontmatter, source.agentModel);
+      }
     }
   }
   for (const [from, to] of Object.entries(source.docs ?? {})) {

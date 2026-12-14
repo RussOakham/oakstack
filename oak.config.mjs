@@ -13,11 +13,11 @@ const SIMPLIFY = "if it isn't available, run the harness's built-in simplify pas
 // main thread, so they follow Oak's coordinator pattern.
 const COORDINATOR_NOTE = `> **Oak:** follow the \`coordinator\` skill. Ask the user questions and make decisions here in the main thread; send codebase exploration, script runs and bulk file edits to subagents, and keep only their summaries.`;
 
-// Oak cost policy: no Fable anywhere; subagents run at medium; high only
-// after a medium run of the same brief failed. Injected into pstack's
-// model-picking skills and enforced by the rewrites below.
-const COST_NOTE = `> **Oak cost policy:** subagents run at \`medium\` reasoning, on Opus or Sonnet in every role and panel seat; Fable stays out. Go to \`high\`, the ceiling, only after a \`medium\` run of the same brief failed its check, and say so.`;
-const KEEP_LADDER = { except: ['skills/setup-pstack/', 'docs/harness/claude-code.md'] };
+// Oak's cost policy lives in src/skills/coordinator (Cost policy). pstack's
+// model-picking skills get this pointer instead of rewritten prose, so an
+// upstream rewording can't break the build. The pstack-models rule that
+// oak:setup writes covers the per-role models.
+const COST_NOTE = `> **Oak:** Oak's cost policy overrides this skill's models and reasoning levels, including xhigh and Fable. Read the Cost policy section of the \`coordinator\` skill before you spawn a subagent.`;
 
 export default {
   // Relative links in upstream text that are examples, not real files.
@@ -106,22 +106,14 @@ export default {
         [/(?<=[/(])teach\//g, 'explain/'],
         [/\/pstack:/g, '/oak:'],
         [/(?<![\w-])pstack:(poteto-agent|comment-sicko)/g, 'oak:$1'],
-        // Cost policy (see COST_NOTE). Frontmatter first, before the slug rewrite.
-        [/^model: claude-opus-5-5-xhigh-fast$/m, 'model: opus\neffort: medium', { required: true }],
-        [/^(description: A deranged comment-hater.*)$/m, '$1\neffort: medium', { required: true }],
-        [/claude-opus-5-5-x?high-fast/g, 'claude-opus-5-5-medium-fast', { ...KEEP_LADDER, required: true }],
-        [/claude-fable-5-2-high/g, 'claude-sonnet-5-5-medium', { ...KEEP_LADDER, required: true }],
-        [/\*\*Fable 5\.2 is an exception\.\*\*[^\n]*/,
-          '**Oak: never run Fable 5.2.** When two `medium` runs of the same brief fail their check, run it once more at `high` and say so.',
-          { required: true }],
-        [/Raise any other role one step, up to xhigh, for the hardest or subtlest work, lower it one step for judgment, and two or more steps for routine work\. No role runs above xhigh\./,
-          'Every other role runs at `medium`, and routine work may go lower. Raise a role to `high` only after a `medium` run of the same brief failed its check. No role runs above `high`.',
-          { required: true }],
       ],
+      // Cost policy for agent definitions, set by key whatever slug upstream names:
+      // every agent gets the effort; a model line upstream pins becomes Opus.
+      agentFrontmatter: { effort: 'medium' },
+      agentModel: 'opus',
       inject: {
         note: COST_NOTE,
-        // poteto-mode gets the policy through the rewritten sentences above instead.
-        skills: ['arena', 'interrogate', 'swarm', 'setup-pstack'],
+        skills: ['poteto-mode', 'arena', 'interrogate', 'swarm', 'setup-pstack'],
       },
     },
     {
