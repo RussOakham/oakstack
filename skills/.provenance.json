@@ -420,6 +420,21 @@
       "from": "why"
     },
     {
+      "skill": "deslop",
+      "source": "cursor-team-kit",
+      "from": "deslop"
+    },
+    {
+      "skill": "control-ui",
+      "source": "cursor-team-kit",
+      "from": "control-ui"
+    },
+    {
+      "skill": "control-cli",
+      "source": "cursor-team-kit",
+      "from": "control-cli"
+    },
+    {
       "skill": "build",
       "source": "oak",
       "from": "build"

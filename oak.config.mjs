@@ -4,6 +4,10 @@
 
 const MATT = 'vendor/mattpocock-skills/skills';
 const PSTACK = 'vendor/cursor-plugins/harness/pstack/claude-code';
+const TEAM_KIT = 'vendor/cursor-plugins/cursor-team-kit';
+
+// What poteto-mode says to do when /deslop is missing.
+const SIMPLIFY = "if it isn't available, run the harness's built-in simplify pass, `/simplify` in Claude Code";
 
 // Prepended (after frontmatter) to upstream skills that read code in the
 // main thread, so they follow Oak's coordinator pattern.
@@ -90,6 +94,14 @@ export default {
       agents: `${PSTACK}/agents`,
       docs: { [`${PSTACK}/docs/harness`]: 'docs/harness', [`${PSTACK}/docs/guide`]: 'docs/guide' },
       rewrites: [
+        // cursor-team-kit's deslop, control-ui and control-cli ship with oak (source below).
+        [/`\/deslop` from the `cursor-team-kit` plugin\./, `\`/deslop\` (${SIMPLIFY}).`, { required: true }],
+        [/(`control-ui` or `control-cli`) from `cursor-team-kit`/g, '$1', { required: true }],
+        [/Run `\/deslop` from `cursor-team-kit` over the diff before commit\./, `Run \`/deslop\` over the diff before commit (${SIMPLIFY}).`, { required: true }],
+        [/\(the `deslop` skill from the `cursor-team-kit` plugin \(`\/deslop`\)\)/, `(\`/deslop\`; ${SIMPLIFY})`, { required: true }],
+        [/ship in the `cursor-team-kit` plugin\./, 'ship with oak. If `/deslop` is missing, use the built-in `/simplify`.', { required: true }],
+        [/`\/deslop` ships in the `cursor-team-kit` plugin, not in pstack\. If you don't have it, ask for the same outcome in plain words:/,
+          "If `/deslop` isn't available, run the built-in `/simplify` pass, or ask for the same outcome in plain words:", { required: true }],
         [/\/teach(?![\w-])/g, '/explain'],
         [/(?<=[/(])teach\//g, 'explain/'],
         [/\/pstack:/g, '/oak:'],
@@ -110,6 +122,19 @@ export default {
         note: COST_NOTE,
         // poteto-mode gets the policy through the rewritten sentences above instead.
         skills: ['arena', 'interrogate', 'swarm', 'setup-pstack'],
+      },
+    },
+    {
+      id: 'cursor-team-kit',
+      license: `${TEAM_KIT}/LICENSE`,
+      root: `${TEAM_KIT}/skills`,
+      skills: ['deslop', 'control-ui', 'control-cli'],
+      rewrites: [
+        // No verify-this skill ships; verifiers are poteto-mode's.
+        [/for `verify-this`/, 'for the verifier', { required: true }],
+      ],
+      descriptions: {
+        deslop: "Strips AI slop from the branch's code diff: stray comments, abnormal guards and try/catch, `any` casts, deep nesting. Use before each commit, or when the user says deslop.",
       },
     },
     {
