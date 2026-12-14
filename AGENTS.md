@@ -11,8 +11,8 @@ This repo is the `oak` Claude Code plugin and, at the same root, its `oakstack` 
 
 ## Release
 
-`scripts/oak check` must pass. Every change to what the plugin ships carries a version bump in `.claude-plugin/plugin.json`; CI rejects a PR without one. Russell's commits are signed through 1Password, which a sandboxed agent can't reach: stage the change and give him the commit command.
+`scripts/oak check` must pass. Every change to what the plugin ships carries a version bump in `.claude-plugin/plugin.json`; CI rejects a PR without one. When a commit can't be signed in the sandbox, stage the change and give the user the commit command.
 
 ## Writing
 
-Apply `skills/writing-for-agents/SKILL.md` to every skill or doc you change.
+Before opening a PR, audit every changed skill or agent-facing doc against `skills/writing-for-agents/SKILL.md`.
