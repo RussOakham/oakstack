@@ -120,6 +120,15 @@ for (const source of config.sources) {
   }
   const files = copied.flatMap((p) => (fs.statSync(p).isDirectory() ? walk(p) : [p]));
   rewriteFiles(files, source.rewrites);
+  // Oak-facing descriptions for upstream skills whose own are human-facing summaries.
+  for (const [name, text] of Object.entries(source.descriptions ?? {})) {
+    const md = r('skills', name, 'SKILL.md');
+    if (!fs.existsSync(md)) { fail(`descriptions target missing: ${name}`); continue; }
+    const before = fs.readFileSync(md, 'utf8');
+    const after = before.replace(/^description:.*$/m, `description: ${JSON.stringify(text)}`);
+    if (after === before) fail(`descriptions: ${name} has no single-line description`);
+    fs.writeFileSync(md, after);
+  }
   // Phase skills /oak:oak runs through the Skill tool must be model-invocable.
   for (const name of source.modelInvocable ?? []) {
     const md = r('skills', name, 'SKILL.md');

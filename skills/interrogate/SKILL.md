@@ -4,7 +4,7 @@ description: "Use for \"interrogate\", \"adversarial review\", \"multi-model rev
 disable-model-invocation: true
 ---
 
-> **Oak cost policy:** never run Fable, in any role or panel. Subagents run at `medium` reasoning. Go to `high` only after a `medium` run of the same brief failed its check, and say so. Never use `xhigh` or `max`.
+> **Oak cost policy:** subagents run at `medium` reasoning, on Opus or Sonnet in every role and panel seat; Fable stays out. Go to `high`, the ceiling, only after a `medium` run of the same brief failed its check, and say so.
 
 # Interrogate
 

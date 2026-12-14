@@ -32,7 +32,7 @@ Say in one line which phase you're starting and why.
 | 5. Review | `oak:review <base>` | **Build thread**, or a new one after 3+ tickets | Fix choices |
 | 6. Ship | `/oak:poteto-mode open a pr` (user types it) | Any | Only with a git remote |
 
-Run each phase yourself with the Skill tool. At each gate, stop and ask one question: go on to the next phase, change something, or stop. Never run two phases without a gate between them.
+Run each phase yourself with the Skill tool. At each gate, stop and ask one question: go on to the next phase, change something, or stop.
 
 ## Thread boundaries
 

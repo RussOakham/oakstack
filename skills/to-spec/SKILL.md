@@ -1,6 +1,6 @@
 ---
 name: to-spec
-description: "Turn the current conversation into a spec and publish it to the project issue tracker: no interview, just synthesis of what you've already discussed."
+description: "Oak phase 3. Turns the decisions agreed in this thread into a spec in the issue tracker, with no new interview. Use after grilling."
 ---
 
 > **Oak:** follow the `coordinator` skill. Ask the user questions and make decisions here in the main thread; send codebase exploration, script runs and bulk file edits to subagents, and keep only their summaries.

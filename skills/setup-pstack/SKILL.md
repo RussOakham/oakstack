@@ -3,7 +3,7 @@ name: setup-pstack
 description: Configure which models pstack uses per role and at what reasoning budget. Detects your available models and writes an always-applied rule that overrides the skill defaults. Use for /setup-pstack, "configure pstack models", "pstack budget", or changing pstack's model choices.
 ---
 
-> **Oak cost policy:** never run Fable, in any role or panel. Subagents run at `medium` reasoning. Go to `high` only after a `medium` run of the same brief failed its check, and say so. Never use `xhigh` or `max`.
+> **Oak cost policy:** subagents run at `medium` reasoning, on Opus or Sonnet in every role and panel seat; Fable stays out. Go to `high`, the ceiling, only after a `medium` run of the same brief failed its check, and say so.
 
 # Setup pstack
 

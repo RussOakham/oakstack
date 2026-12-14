@@ -12,7 +12,7 @@ const COORDINATOR_NOTE = `> **Oak:** follow the \`coordinator\` skill. Ask the u
 // Oak cost policy: no Fable anywhere; subagents run at medium; high only
 // after a medium run of the same brief failed. Injected into pstack's
 // model-picking skills and enforced by the rewrites below.
-const COST_NOTE = `> **Oak cost policy:** never run Fable, in any role or panel. Subagents run at \`medium\` reasoning. Go to \`high\` only after a \`medium\` run of the same brief failed its check, and say so. Never use \`xhigh\` or \`max\`.`;
+const COST_NOTE = `> **Oak cost policy:** subagents run at \`medium\` reasoning, on Opus or Sonnet in every role and panel seat; Fable stays out. Go to \`high\`, the ceiling, only after a \`medium\` run of the same brief failed its check, and say so.`;
 const KEEP_LADDER = { except: ['skills/setup-pstack/', 'docs/harness/claude-code.md'] };
 
 export default {
@@ -66,6 +66,12 @@ export default {
       ],
       // Oak phases 2–3: /oak:oak runs these through the Skill tool.
       modelInvocable: ['grill-with-docs', 'to-spec', 'to-tickets'],
+      // Their upstream descriptions were human-facing; as model-invoked skills they need triggers.
+      descriptions: {
+        'grill-with-docs': 'Oak phase 2. Grills the user on a plan or idea until the decisions are shared, writing glossary terms and ADRs as they land. Use for any change worth more than a few lines, or when the user says grill.',
+        'to-spec': 'Oak phase 3. Turns the decisions agreed in this thread into a spec in the issue tracker, with no new interview. Use after grilling.',
+        'to-tickets': 'Oak phase 3. Breaks an agreed spec into tracer-bullet tickets with blocking edges in the issue tracker. Use after the spec.',
+      },
       inject: {
         note: COORDINATOR_NOTE,
         skills: [
@@ -102,7 +108,8 @@ export default {
       ],
       inject: {
         note: COST_NOTE,
-        skills: ['poteto-mode', 'arena', 'interrogate', 'swarm', 'setup-pstack'],
+        // poteto-mode gets the policy through the rewritten sentences above instead.
+        skills: ['arena', 'interrogate', 'swarm', 'setup-pstack'],
       },
     },
     {
