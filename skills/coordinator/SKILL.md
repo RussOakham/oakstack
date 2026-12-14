@@ -41,6 +41,8 @@ Run independent workers in parallel in one message. Check a worker's claim again
 
 ## Context hygiene
 
-- Grill → spec → tickets stay in one coordinator window. Compact after tickets are written, and between builds, never mid-decision.
-- Each `/oak:build` ticket runs in a fresh worker, not the coordinator.
+- **Planning thread:** grill → spec → tickets. When the tickets are written, end the thread; everything is on disk.
+- **Build thread:** a new thread for the builds, then review. A new thread for review after three or more tickets. `/oak:oak` gives the line to start each one.
+- Each build ticket runs in a fresh worker, not the coordinator. Don't load worker-only skills (`poteto-mode`, playbooks, `setup-matt-pocock-skills`) into the coordinator; name their paths in the brief.
 - Summaries only in the coordinator: a worker's result over ~30 lines means the brief was too loose. Tighten it next time.
+- Match the model to the job: `sonnet` for small, local edits and doc writing; `opus` for design, hard bugs and adversarial review; `effort: "medium"` for both. Never Fable.

@@ -120,6 +120,15 @@ for (const source of config.sources) {
   }
   const files = copied.flatMap((p) => (fs.statSync(p).isDirectory() ? walk(p) : [p]));
   rewriteFiles(files, source.rewrites);
+  // Phase skills /oak:oak runs through the Skill tool must be model-invocable.
+  for (const name of source.modelInvocable ?? []) {
+    const md = r('skills', name, 'SKILL.md');
+    if (!fs.existsSync(md)) { fail(`modelInvocable target missing: ${name}`); continue; }
+    const before = fs.readFileSync(md, 'utf8');
+    const after = before.replace(/^disable-model-invocation:\s*true\n/m, '');
+    if (after === before) fail(`modelInvocable: ${name} has no disable-model-invocation line`);
+    fs.writeFileSync(md, after);
+  }
   for (const { note, skills } of [source.inject ?? []].flat()) {
     for (const name of skills) {
       const md = r('skills', name, 'SKILL.md');

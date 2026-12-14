@@ -64,6 +64,8 @@ export default {
         [/(?<![\w-])code-review(?![\w-])/g, 'spec-review'],
         [/\/implement(-spec)?(?![\w-])/g, '/oak:build'],
       ],
+      // Oak phases 2–3: /oak:oak runs these through the Skill tool.
+      modelInvocable: ['grill-with-docs', 'to-spec', 'to-tickets'],
       inject: {
         note: COORDINATOR_NOTE,
         skills: [

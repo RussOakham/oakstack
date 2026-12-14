@@ -28,8 +28,10 @@ If you also have pstack or `mattpocock-skills` installed, turn them off: Oak shi
 
 ## Use
 
-1. `/oak:setup` once per repo (and once per device for model choices).
-2. `/oak:oak` whenever you're unsure what's next.
+1. `/oak:oak <idea>` in a repo. It runs setup if needed, then grilling, spec and tickets, stopping for your go-ahead at each gate.
+2. When the tickets are written, start a new thread with `/oak:oak build <ticket folder>`. It builds each ticket in a fresh worker, then reviews the branch once.
+
+Each phase can also be run on its own:
 
 | Phase | Command |
 |---|---|
