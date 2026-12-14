@@ -11,7 +11,7 @@ This repo is the `oak` Claude Code plugin and, at the same root, its `oakstack` 
 
 ## Release
 
-`scripts/oak check` must pass. Every change to what the plugin ships carries a version bump in `.claude-plugin/plugin.json`; CI rejects a PR without one. Russell's commits are signed through 1Password, which a sandboxed agent can't reach: stage the change and give him the commit command.
+`scripts/oak check` must pass. Every change to what the plugin ships carries a version bump in `.claude-plugin/plugin.json`; CI rejects a PR without one. Commits must be signed. If signing fails in the sandbox, stage the change and give the user the commit command.
 
 ## Writing
 
