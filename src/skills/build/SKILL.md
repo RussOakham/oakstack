@@ -26,7 +26,7 @@ Read `../poteto-mode/SKILL.md` (and `../../docs/harness/claude-code.md` once per
 
 ## 3. Brief the worker
 
-Spawn one `oak:poteto-agent` (pass `model` and `effort` per the adapter's Models table and `~/.claude/rules/pstack-models.md`). Put this in the brief:
+Spawn one `oak:poteto-agent` (pass `model` and `effort` from the `feature, refactoring` or `bug-fix` line in `~/.claude/rules/pstack-models.md`, `opus` and `medium` by default; `high` only for a retry after a `medium` worker failed its check; never Fable). Put this in the brief:
 
 - First line: `Read <abs path of ../poteto-mode>/worker.md before anything else.`
 - The goal, the ticket path, the spec path, the base branch.

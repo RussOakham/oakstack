@@ -4,6 +4,8 @@ description: "Use for \"interrogate\", \"adversarial review\", \"multi-model rev
 disable-model-invocation: true
 ---
 
+> **Oak cost policy:** never run Fable, in any role or panel. Subagents run at `medium` reasoning. Go to `high` only after a `medium` run of the same brief failed its check, and say so. Never use `xhigh` or `max`.
+
 # Interrogate
 
 In Claude Code, read [the Claude Code adapter](../../docs/harness/claude-code.md) once per session before you follow this skill. It maps the Cursor names in pstack skills to Claude Code.

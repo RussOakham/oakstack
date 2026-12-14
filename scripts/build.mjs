@@ -18,6 +18,9 @@ const FORBIDDEN = [
   [/\/pstack:/, 'pstack slash command'],
   [/(?<![\w-])pstack:(poteto-agent|comment-sicko)/, 'pstack agent id'],
   [/\/implement(-spec)?(?![\w-])/, 'Matt /implement (use /oak:build)'],
+  // Oak cost policy: no Fable, no high/xhigh defaults. setup-pstack and the
+  // adapter's mapping table describe the upstream ladder, so they keep them.
+  [/claude-fable-5-2|claude-opus-5-5-x?high-fast/, 'Fable or high/xhigh default (Oak cost policy)', ['skills/setup-pstack/', 'docs/harness/claude-code.md']],
 ];
 
 const errors = [];
@@ -38,14 +41,25 @@ function copyTree(src, dest) {
   fs.cpSync(src, dest, { recursive: true, dereference: true });
 }
 
+// A rewrite is [regex, replacement, { except: [path prefixes], required }].
+// `required` fails the build when upstream text drifts and nothing matches.
+const isExcepted = (f, except = []) => except.some((p) => path.relative(ROOT, f).startsWith(p));
+
 function rewriteFiles(files, rewrites = []) {
+  const hits = new Array(rewrites.length).fill(0);
   for (const f of files) {
     if (!TEXT.has(path.extname(f))) continue;
     let s = fs.readFileSync(f, 'utf8');
     const before = s;
-    for (const [re, to] of rewrites) s = s.replace(re, to);
+    rewrites.forEach(([re, to, opts = {}], i) => {
+      if (isExcepted(f, opts.except)) return;
+      const next = s.replace(re, to);
+      if (next !== s) hits[i]++;
+      s = next;
+    });
     if (s !== before) fs.writeFileSync(f, s);
   }
+  rewrites.forEach(([re, , opts = {}], i) => { if (opts.required && !hits[i]) fail(`rewrite matched nothing: ${re}`); });
 }
 
 function setFrontmatterName(skillMd, name) {
@@ -106,9 +120,11 @@ for (const source of config.sources) {
   }
   const files = copied.flatMap((p) => (fs.statSync(p).isDirectory() ? walk(p) : [p]));
   rewriteFiles(files, source.rewrites);
-  for (const name of source.inject?.skills ?? []) {
-    const md = r('skills', name, 'SKILL.md');
-    if (fs.existsSync(md)) injectNote(md, source.inject.note); else fail(`inject target missing: ${name}`);
+  for (const { note, skills } of [source.inject ?? []].flat()) {
+    for (const name of skills) {
+      const md = r('skills', name, 'SKILL.md');
+      if (fs.existsSync(md)) injectNote(md, note); else fail(`inject target missing: ${name}`);
+    }
   }
   if (source.license) {
     fs.mkdirSync(r('licenses'), { recursive: true });
@@ -128,7 +144,7 @@ for (const dir of fs.readdirSync(r('skills'))) {
 const dangling = [];
 for (const f of generatedFiles.filter((f) => f.endsWith('.md'))) {
   const s = fs.readFileSync(f, 'utf8');
-  for (const [re, what] of FORBIDDEN) if (re.test(s)) fail(`${path.relative(ROOT, f)}: leftover ${what}`);
+  for (const [re, what, except] of FORBIDDEN) if (!isExcepted(f, except) && re.test(s)) fail(`${path.relative(ROOT, f)}: leftover ${what}`);
   for (const m of s.matchAll(/\]\(([^)\s]+)\)/g)) {
     const target = m[1].split('#')[0];
     if (!target || /^[a-z]+:/i.test(target) || target.startsWith('/')) continue;

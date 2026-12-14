@@ -1,6 +1,6 @@
 ---
 name: setup
-description: Set up a repo (and, once per device, the model choices) for Oak Stack. Runs Matt's repo setup and pstack's model setup in one pass. Safe to re-run.
+description: Set up a repo (and, once per device, the model choices) for Oak Stack. Runs Matt's repo setup and writes Oak's fixed model rule in one pass. Safe to re-run.
 disable-model-invocation: true
 ---
 
@@ -45,7 +45,26 @@ This repo uses Oak Stack. Start with `/oak:oak`. The main thread coordinates; su
 
 ## 3. Device setup (models)
 
-Skip when `~/.claude/rules/pstack-models.md` exists with a `# defaults: 3` line and the user doesn't want changes. Otherwise read `../setup-pstack/SKILL.md` and follow it through its step 6 only. Its verification offers come next, once.
+Oak fixes the models, so don't run `setup-pstack`'s detect-and-choose steps. Oak's cost policy: no Fable in any role; every role at `medium`; a role goes to `high` only after a `medium` run of the same brief failed its check.
+
+`~/.claude/rules/pstack-models.md` must hold exactly this, with no frontmatter:
+
+```
+# pstack model configuration, written by /oak:setup. Oak cost policy: no Fable; medium reasoning; high only after a medium run fails.
+# defaults: 3
+# budget: small (medium)
+feature, refactoring: opus medium
+bug-fix: opus medium
+perf-issue: opus medium
+hillclimb: opus medium
+judgment and prose: opus medium
+arena runners: opus medium, sonnet medium, inherit-parent
+arena cross-judge pool: opus medium, inherit-parent
+swarm workers: opus medium
+interrogate reviewers: opus medium, sonnet medium, inherit-parent
+```
+
+If the file is missing, write it. If it matches, skip. If it differs, show the lines that differ and ask once whether to replace it (recommended) or keep the user's lines. Kept lines that name Fable or `high`/`xhigh` still follow the cost policy above.
 
 ## 4. Verification (offer once each)
 

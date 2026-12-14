@@ -9,6 +9,12 @@ const PSTACK = 'vendor/cursor-plugins/harness/pstack/claude-code';
 // main thread, so they follow Oak's coordinator pattern.
 const COORDINATOR_NOTE = `> **Oak:** follow the \`coordinator\` skill. Ask the user questions and make decisions here in the main thread; send codebase exploration, script runs and bulk file edits to subagents, and keep only their summaries.`;
 
+// Oak cost policy: no Fable anywhere; subagents run at medium; high only
+// after a medium run of the same brief failed. Injected into pstack's
+// model-picking skills and enforced by the rewrites below.
+const COST_NOTE = `> **Oak cost policy:** never run Fable, in any role or panel. Subagents run at \`medium\` reasoning. Go to \`high\` only after a \`medium\` run of the same brief failed its check, and say so. Never use \`xhigh\` or \`max\`.`;
+const KEEP_LADDER = { except: ['skills/setup-pstack/', 'docs/harness/claude-code.md'] };
+
 export default {
   // Relative links in upstream text that are examples, not real files.
   allowDangling: [
@@ -80,7 +86,22 @@ export default {
         [/(?<=[/(])teach\//g, 'explain/'],
         [/\/pstack:/g, '/oak:'],
         [/(?<![\w-])pstack:(poteto-agent|comment-sicko)/g, 'oak:$1'],
+        // Cost policy (see COST_NOTE). Frontmatter first, before the slug rewrite.
+        [/^model: claude-opus-5-5-xhigh-fast$/m, 'model: opus\neffort: medium', { required: true }],
+        [/^(description: A deranged comment-hater.*)$/m, '$1\neffort: medium', { required: true }],
+        [/claude-opus-5-5-x?high-fast/g, 'claude-opus-5-5-medium-fast', { ...KEEP_LADDER, required: true }],
+        [/claude-fable-5-2-high/g, 'claude-sonnet-5-5-medium', { ...KEEP_LADDER, required: true }],
+        [/\*\*Fable 5\.2 is an exception\.\*\*[^\n]*/,
+          '**Oak: never run Fable 5.2.** When two `medium` runs of the same brief fail their check, run it once more at `high` and say so.',
+          { required: true }],
+        [/Raise any other role one step, up to xhigh, for the hardest or subtlest work, lower it one step for judgment, and two or more steps for routine work\. No role runs above xhigh\./,
+          'Every other role runs at `medium`, and routine work may go lower. Raise a role to `high` only after a `medium` run of the same brief failed its check. No role runs above `high`.',
+          { required: true }],
       ],
+      inject: {
+        note: COST_NOTE,
+        skills: ['poteto-mode', 'arena', 'interrogate', 'swarm', 'setup-pstack'],
+      },
     },
     {
       id: 'oak',

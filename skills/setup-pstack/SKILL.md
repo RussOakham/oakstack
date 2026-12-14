@@ -3,6 +3,8 @@ name: setup-pstack
 description: Configure which models pstack uses per role and at what reasoning budget. Detects your available models and writes an always-applied rule that overrides the skill defaults. Use for /setup-pstack, "configure pstack models", "pstack budget", or changing pstack's model choices.
 ---
 
+> **Oak cost policy:** never run Fable, in any role or panel. Subagents run at `medium` reasoning. Go to `high` only after a `medium` run of the same brief failed its check, and say so. Never use `xhigh` or `max`.
+
 # Setup pstack
 
 In Claude Code, read [the Claude Code adapter](../../docs/harness/claude-code.md) once per session before you follow this skill. It maps the Cursor names in pstack skills to Claude Code.
