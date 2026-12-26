@@ -41,4 +41,6 @@ Verify in the coordinator: rerun the tests, and rerun the repro of each **proven
 
 ## 5. Report
 
+When the branch has tickets, add `Reviewed: <HEAD commit>` where the review base is recorded (the ticket folder's `README.md` or the first ticket), so `/oak:oak continue` in a new thread goes on to ship. Then report:
+
 The fixed findings, the follow-ups left, and the next step: `/oak:poteto-mode open a pr` when the repo has a remote, else merging the branch.
