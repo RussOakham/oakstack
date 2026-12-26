@@ -13,9 +13,11 @@ Argument: what the user wants (an idea, a ticket folder, `continue`), or nothing
 Check, in order, and start at the first that applies:
 
 1. No `docs/agents/` folder: phase 0, setup.
-2. The user names a ticket or ticket folder, or open `ready-for-agent` tickets exist under the tracker: phase 4, build.
-3. Every ticket of the feature is done and the branch isn't reviewed: phase 5, review.
-4. Otherwise: phase 2, grill the user's idea (phase 1 first when it's too big for one session).
+2. The user names a ticket or ticket folder, or open `ready-for-agent` tickets exist under the tracker (a spec carries that label too; it isn't a ticket): phase 4, build.
+3. The feature has an open spec and no tickets: phase 3, from `oak:to-tickets`.
+4. Every ticket of the feature is done, and the ticket folder or first ticket has no `Reviewed: <commit>` line, or code changed after that commit: phase 5, review.
+5. That review is current and the branch isn't merged: phase 6, ship.
+6. Otherwise: phase 2, grill the user's idea (phase 1 first when it's too big for one session).
 
 Say in one line which phase you're starting and why.
 

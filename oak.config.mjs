@@ -18,6 +18,10 @@ const COORDINATOR_NOTE = `> **Oak:** follow the \`coordinator\` skill. Ask the u
 // oak:setup writes covers the per-role models.
 const COST_NOTE = `> **Oak:** Oak's cost policy overrides this skill's models and reasoning levels, including xhigh and Fable. Read the Cost policy section of the \`coordinator\` skill before you spawn a subagent.`;
 
+// setup-pstack would replace Oak's model rule with pstack's defaults, and
+// oak:build and oak:review read that rule directly.
+const SETUP_PSTACK_NOTE = `> **Oak:** Oak fixes the models. Follow step 4 of [oak:setup](../setup/SKILL.md) in place of the steps below; it writes \`~/.claude/rules/pstack-models.md\`. When the user asks for a different model for a role, edit only that role's line, within the Cost policy of the \`coordinator\` skill.`;
+
 export default {
   // Relative links in upstream text that are examples, not real files.
   allowDangling: [
@@ -104,6 +108,13 @@ export default {
         [/ship in the `cursor-team-kit` plugin\./, 'ship with oak. If `/deslop` is missing, use the built-in `/simplify`.', { required: true }],
         [/`\/deslop` ships in the `cursor-team-kit` plugin, not in pstack\. If you don't have it, ask for the same outcome in plain words:/,
           "If `/deslop` isn't available, run the built-in `/simplify` pass, or ask for the same outcome in plain words:", { required: true }],
+        // Upstream's Claude Code install steps; oak already ships pstack.
+        [/1\. Install with `\/add-plugin pstack` in chat, or from Customize in the sidebar\./,
+          '1. In Claude Code, pstack is already installed with oak. In Cursor, install it with `/add-plugin pstack` in chat, or from Customize in the sidebar.', { required: true }],
+        [/and it also installs in Claude Code with `\/plugin marketplace add cursor\/plugins`, then `\/plugin install pstack@cursor-plugins`\. There, each command takes a `pstack:` prefix/,
+          'and oak ships it for Claude Code, so turn off the separate pstack plugin if it is installed. In Claude Code, each command takes an `oak:` prefix', { required: true }],
+        [/In Claude Code, run `\/plugin marketplace add cursor\/plugins`, then `\/plugin install pstack@cursor-plugins`\. Claude Code prefixes plugin commands, so each command in this guide takes a `pstack:` prefix there/,
+          'In Claude Code, oak ships pstack, so turn off the separate pstack plugin if it is installed. Claude Code prefixes plugin commands, so each command in this guide takes an `oak:` prefix there', { required: true }],
         [/\/teach(?![\w-])/g, '/explain'],
         [/(?<=[/(])teach\//g, 'explain/'],
         [/\/pstack:/g, '/oak:'],
@@ -113,10 +124,10 @@ export default {
       // every agent gets the effort; a model line upstream pins becomes Opus.
       agentFrontmatter: { effort: 'medium' },
       agentModel: 'opus',
-      inject: {
-        note: COST_NOTE,
-        skills: ['poteto-mode', 'arena', 'interrogate', 'swarm', 'setup-pstack'],
-      },
+      inject: [
+        { note: COST_NOTE, skills: ['poteto-mode', 'arena', 'interrogate', 'swarm'] },
+        { note: SETUP_PSTACK_NOTE, skills: ['setup-pstack'] },
+      ],
     },
     {
       id: 'cursor-team-kit',

@@ -3,7 +3,7 @@ name: setup-pstack
 description: Configure which models pstack uses per role and at what reasoning budget. Detects your available models and writes an always-applied rule that overrides the skill defaults. Use for /setup-pstack, "configure pstack models", "pstack budget", or changing pstack's model choices.
 ---
 
-> **Oak:** Oak's cost policy overrides this skill's models and reasoning levels, including xhigh and Fable. Read the Cost policy section of the `coordinator` skill before you spawn a subagent.
+> **Oak:** Oak fixes the models. Follow step 4 of [oak:setup](../setup/SKILL.md) in place of the steps below; it writes `~/.claude/rules/pstack-models.md`. When the user asks for a different model for a role, edit only that role's line, within the Cost policy of the `coordinator` skill.
 
 # Setup pstack
 
