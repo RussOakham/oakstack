@@ -37,23 +37,21 @@ function walk(dir, out = []) {
 function copyTree(src, dest, omit = []) {
   if (!fs.existsSync(src)) return fail(`missing source: ${path.relative(ROOT, src)}`);
   if (fs.existsSync(dest)) return fail(`name collision: ${path.relative(ROOT, dest)}`);
-  const filter = (p) => !omit.some((o) => p === r(o) || p.startsWith(r(o) + path.sep));
+  // openai.yaml is Codex metadata; Claude Code never reads it.
+  const filter = (p) => path.basename(p) !== 'openai.yaml' && !omit.some((o) => p === r(o) || p.startsWith(r(o) + path.sep));
   // dereference: Grok skips skill files that symlink outside the plugin.
   fs.cpSync(src, dest, { recursive: true, dereference: true, filter });
 }
 
-// A rewrite is [regex, replacement, { except: [path prefixes], required }].
+// A rewrite is [regex, replacement, { required }].
 // `required` fails the build when upstream text drifts and nothing matches.
-const isExcepted = (f, except = []) => except.some((p) => path.relative(ROOT, f).startsWith(p));
-
 function rewriteFiles(files, rewrites = []) {
   const hits = new Array(rewrites.length).fill(0);
   for (const f of files) {
     if (!TEXT.has(path.extname(f))) continue;
     let s = fs.readFileSync(f, 'utf8');
     const before = s;
-    rewrites.forEach(([re, to, opts = {}], i) => {
-      if (isExcepted(f, opts.except)) return;
+    rewrites.forEach(([re, to], i) => {
       const next = s.replace(re, to);
       if (next !== s) hits[i]++;
       s = next;
@@ -94,24 +92,18 @@ function setFrontmatter(agentMd, fields = {}, model) {
 function listSkills(source) {
   if (source.skills !== '*') return source.skills.map((s) => (typeof s === 'string' ? { from: s } : s));
   const root = r(source.root);
-  if (!fs.existsSync(root)) return [];
   return fs.readdirSync(root, { withFileTypes: true })
     .filter((e) => e.isDirectory() && fs.existsSync(path.join(root, e.name, 'SKILL.md')))
     .filter((e) => !(source.exclude ?? []).includes(e.name))
     .map((e) => ({ from: e.name }));
 }
 
-function gitSha(dir) {
-  try { return execFileSync('git', ['-C', dir, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(); }
-  catch { return 'unknown'; }
-}
+const gitSha = (dir) => execFileSync('git', ['-C', dir, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
 
-// 1. Clean generated output.
 for (const g of GENERATED) fs.rmSync(r(g), { recursive: true, force: true });
 fs.mkdirSync(r('skills'), { recursive: true });
 
-// 2. Copy, rename, rewrite.
-const provenance = [];
+let built = 0;
 for (const source of config.sources) {
   const copied = [];
   for (const { from, as } of listSkills(source)) {
@@ -123,7 +115,7 @@ for (const source of config.sources) {
     if (!fs.existsSync(dest)) continue;
     if (name !== base) setFrontmatterName(path.join(dest, 'SKILL.md'), name);
     copied.push(dest);
-    provenance.push({ skill: name, source: source.id, from: base });
+    built++;
   }
   if (source.agents) {
     fs.mkdirSync(r('agents'), { recursive: true });
@@ -172,7 +164,6 @@ for (const source of config.sources) {
   }
 }
 
-// 3. Checks.
 const generatedFiles = GENERATED.filter((g) => fs.existsSync(r(g))).flatMap((g) => walk(r(g)));
 
 for (const dir of fs.readdirSync(r('skills'))) {
@@ -184,7 +175,7 @@ for (const dir of fs.readdirSync(r('skills'))) {
 const dangling = [];
 for (const f of generatedFiles.filter((f) => f.endsWith('.md'))) {
   const s = fs.readFileSync(f, 'utf8');
-  for (const [re, what, except] of FORBIDDEN) if (!isExcepted(f, except) && re.test(s)) fail(`${path.relative(ROOT, f)}: leftover ${what}`);
+  for (const [re, what] of FORBIDDEN) if (re.test(s)) fail(`${path.relative(ROOT, f)}: leftover ${what}`);
   for (const m of s.matchAll(/\]\(([^)\s]+)\)/g)) {
     const target = m[1].split('#')[0];
     if (!target || /^[a-z]+:/i.test(target) || target.startsWith('/')) continue;
@@ -196,15 +187,14 @@ for (const f of generatedFiles.filter((f) => f.endsWith('.md'))) {
 const allowed = new Set(config.allowDangling ?? []);
 for (const d of dangling) if (!allowed.has(d)) fail(`broken link: ${d}`);
 
-// 4. Provenance.
 const upstream = {
   'mattpocock-skills': gitSha(r('vendor/mattpocock-skills')),
   'cursor-plugins (pstack)': gitSha(r('vendor/cursor-plugins')),
 };
-fs.writeFileSync(r('skills', '.provenance.json'), `${JSON.stringify({ upstream, skills: provenance }, null, 2)}\n`);
+fs.writeFileSync(r('skills', '.provenance.json'), `${JSON.stringify({ upstream }, null, 2)}\n`);
 
 if (errors.length) {
   console.error(`build failed (${errors.length}):\n  ${errors.join('\n  ')}`);
   process.exit(1);
 }
-console.log(`built ${provenance.length} skills from ${config.sources.length} sources`);
+console.log(`built ${built} skills from ${config.sources.length} sources`);
