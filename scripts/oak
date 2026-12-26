@@ -18,8 +18,11 @@ cmd_build() { node "$ROOT/scripts/build.mjs"; }
 
 cmd_check() {  # builds, then checks generated output matches sources and validates (CI runs this)
   cmd_build
+  local untracked
   git -C "$ROOT" diff --exit-code --stat -- "${GENERATED[@]}" \
     || die "generated files are stale: run 'oak build' and commit"
+  untracked="$(git -C "$ROOT" ls-files --others --exclude-standard -- "${GENERATED[@]}")"
+  [ -z "$untracked" ] || die "generated files are not in git, add and commit them:"$'\n'"$untracked"
   if command -v claude >/dev/null; then claude plugin validate "$ROOT"; fi
 }
 
