@@ -30,14 +30,15 @@ Common to both sizes:
 - The goal, the ticket path, the spec path, the base branch.
 - "Write tests first with the tdd skill at `<abs path of ../tdd/SKILL.md>`, at these seams: <seams>."
 - "Commit on branch `<branch>`, one commit per red–green step at most. Leave the branch for review; the PR comes after it."
-- "Run each project verification check the ticket names once, at the end. Break the code on purpose to prove a check only when you change that check."
+- "While you iterate, run only the test you're writing, by file or name. Run the full suite and each verification check the ticket names once, at the end. Break the code on purpose to prove a check only when you change that check."
+- "Read each file once. After that, use grep or a line range, and `git diff --stat` before any full diff. Send long command output to a file under `$TMPDIR` and read the lines you need."
 - Return, ≤20 lines: what changed (files), test results with the commands run, anything skipped, open questions.
 
 **Small ticket:** spawn a `general-purpose` worker with `model: "sonnet"`.
 
 **Large ticket:** spawn one `oak:poteto-agent` with the `model` from the `feature, refactoring` or `bug-fix` line in `~/.claude/rules/pstack-models.md` (`opus` by default). Add to the brief:
 
-- First line: `Read <abs path of ../poteto-mode>/worker.md before anything else.`
+- First line: `Read <abs path of ../poteto-mode>/SKILL.md, then <abs path of ../poteto-mode>/worker.md, before anything else.` The absolute path stops the agent searching `~/.cursor/plugins/` for the skill.
 - The playbook to follow: `<abs path of ../poteto-mode/playbooks/>` plus `feature.md`, `bug-fix.md` or `refactoring.md`.
 
 Effort and retries follow the coordinator's cost policy. Several unblocked tickets that touch separate files may run as parallel workers, each with `isolation: "worktree"`.
