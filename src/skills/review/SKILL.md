@@ -15,7 +15,7 @@ Resolve the base with `git rev-parse`. Stop if `git diff <base>...HEAD` is empty
 
 ## 2. Run the reviewers once
 
-In parallel, as subagents under the coordinator's cost policy. Each returns ≤20 lines of findings as `severity | file:line | claim | evidence`:
+In parallel, as subagents under the coordinator's cost policy. Give each reviewer the base, the `--shortstat` and the file list, not the diff text: it reads `git diff <base>...HEAD -- <file>` one file at a time. Each returns ≤20 lines of findings as `severity | file:line | claim | evidence`:
 
 1. **Spec and standards** (one `general-purpose` worker, `model: "sonnet"`): follow `<abs path of ../spec-review/SKILL.md>` against the base, doing both axes yourself in this one agent, one after the other.
 2. **Adversarial:**
@@ -23,7 +23,7 @@ In parallel, as subagents under the coordinator's cost policy. Each returns ≤2
    - Large diff: follow `../interrogate/SKILL.md` in full, with the panel from the `interrogate reviewers` line.
 3. **Comments:** the `oak:comment-sicko` agent on the diff, flags only. It runs once per review; accepted comment fixes follow `../no-comments/SKILL.md` steps 2–6 in the fix worker.
 
-Then, in the coordinator, run Claude Code's built-in `code-review` skill if this session offers it, with args `medium` plus: `review every change in git diff <base>...HEAD, all <N> commits since <base>, not the single commit <base>`. If its report covers only one commit, keep its findings that still hold at HEAD and note the gap in the merged table. In another harness, use its native review if it has one, or skip with one line saying so.
+Then, in the coordinator, run Claude Code's built-in `code-review` skill whenever this session offers it. It is a standard part of the review job, so start it without asking the user. Run it once per job, here; step 4 checks the fixes with tests and repros instead. Use args `medium` plus: `review every change in git diff <base>...HEAD, all <N> commits since <base>, not the single commit <base>`. If its report covers only one commit, keep its findings that still hold at HEAD and note the gap in the merged table. In another harness, use its native review if it has one, or skip with one line saying so.
 
 ## 3. Merge (coordinator)
 
