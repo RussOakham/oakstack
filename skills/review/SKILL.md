@@ -23,7 +23,7 @@ In parallel, as subagents under the coordinator's cost policy. Give each reviewe
    - Large diff: follow `../interrogate/SKILL.md` in full, with the panel from the `interrogate reviewers` line.
 3. **Comments:** the `oak:comment-sicko` agent on the diff, flags only. It runs once per review; accepted comment fixes follow `../no-comments/SKILL.md` steps 2–6 in the fix worker.
 
-Claude Code's built-in `code-review` runs only when the user asks for it. It overlaps the adversarial reviewer, fans out reviewers of its own, and in past runs reviewed a single commit instead of the range. When asked, run it in the coordinator with args `medium` plus: `review every change in git diff <base>...HEAD, all <N> commits since <base>, not the single commit <base>`. If its report covers only one commit, keep its findings that still hold at HEAD and note the gap in the merged table.
+Then, in the coordinator, run Claude Code's built-in `code-review` skill whenever this session offers it. It is a standard part of the review job, so start it without asking the user. Run it once per job, here; step 4 checks the fixes with tests and repros instead. Use args `medium` plus: `review every change in git diff <base>...HEAD, all <N> commits since <base>, not the single commit <base>`. If its report covers only one commit, keep its findings that still hold at HEAD and note the gap in the merged table. In another harness, use its native review if it has one, or skip with one line saying so.
 
 ## 3. Merge (coordinator)
 

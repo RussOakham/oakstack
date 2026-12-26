@@ -90,6 +90,9 @@ export default {
       root: `${PSTACK}/skills`,
       skills: '*',
       exclude: ['tdd'], // Matt's tdd wins; pstack's ../tdd/SKILL.md links resolve to it.
+      // Upstream's own test suite and corpus (4.1 MB, ~70% of the plugin). The
+      // skill runs scripts/*.ts; only its maintainers run these tests.
+      omit: ['statechart/scripts/test'],
       rename: { teach: 'explain' }, // Matt keeps `teach`.
       agents: `${PSTACK}/agents`,
       docs: { [`${PSTACK}/docs/harness`]: 'docs/harness', [`${PSTACK}/docs/guide`]: 'docs/guide' },
