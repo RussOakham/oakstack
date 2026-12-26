@@ -16,6 +16,8 @@ Grilling, triage and wayfinder run in the coordinator, because their output is t
 
 Point each worker at files by absolute path, including any skill it follows, and ask for a summary back, with logs left on disk. Read-only work uses `subagent_type: "Explore"`. Check a worker's claim against the diff or test output before building on it.
 
+When this session has a git MCP server, name its commit tool in the brief of every worker that commits, and have the worker call it with the absolute path of its checkout. It can sign where a sandboxed shell can't. Otherwise the worker uses `git commit`.
+
 ## Context budget
 
 Every turn re-reads the whole context, so a long thread costs more per turn, and after a usage-limit pause the cold cache re-sends all of it at full price.
