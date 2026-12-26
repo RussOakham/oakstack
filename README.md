@@ -66,4 +66,4 @@ Push to `main` to ship. CI fails if the generated files are stale or a change sh
 
 ## License
 
-MIT. Upstream skills keep their own MIT licenses, copied to `licenses/`. `skills/.provenance.json` records which upstream commit each skill came from.
+MIT. Upstream skills keep their own MIT licenses, copied to `licenses/`. `skills/.provenance.json` records the upstream commits this version was built from.
