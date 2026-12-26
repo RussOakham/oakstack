@@ -1,6 +1,6 @@
 ---
 name: deslop
-description: "Strips AI slop from the branch's code diff: stray comments, abnormal guards and try/catch, `any` casts, deep nesting. Use before each commit, or when the user says deslop."
+description: "Strips AI slop from the branch's code diff: stray comments, abnormal guards and try/catch, `any` casts, deep nesting. Run it before every commit that changes code, even when the ticket or brief doesn't ask for it, or when the user says deslop."
 ---
 
 # Remove AI code slop
