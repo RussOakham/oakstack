@@ -78,6 +78,7 @@ export default {
         'grill-with-docs': 'Oak phase 2. Grills the user on a plan or idea until the decisions are shared, writing glossary terms and ADRs as they land. Use for any change worth more than a few lines, or when the user says grill.',
         'to-spec': 'Oak phase 3. Turns the decisions agreed in this thread into a spec in the issue tracker, with no new interview. Use after grilling.',
         'to-tickets': 'Oak phase 3. Breaks an agreed spec into tracer-bullet tickets with blocking edges in the issue tracker. Use after the spec.',
+        'writing-for-agents': 'Writing documents for agents. Use when creating or editing a skill, AGENTS.md or CLAUDE.md, and before opening a PR that changes one.',
       },
       inject: {
         note: COORDINATOR_NOTE,
@@ -139,7 +140,7 @@ export default {
         [/for `verify-this`/, 'for the verifier', { required: true }],
       ],
       descriptions: {
-        deslop: "Strips AI slop from the branch's code diff: stray comments, abnormal guards and try/catch, `any` casts, deep nesting. Use before each commit, or when the user says deslop.",
+        deslop: "Strips AI slop from the branch's code diff: stray comments, abnormal guards and try/catch, `any` casts, deep nesting. Run it before every commit that changes code, even when the ticket or brief doesn't ask for it, or when the user says deslop.",
       },
     },
     {
