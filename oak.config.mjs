@@ -1,6 +1,5 @@
 // Oak Stack build manifest. `scripts/build.mjs` reads this and regenerates
-// skills/, agents/, docs/harness/ and docs/guide/ from vendor/ + src/.
-// Edit this file, not the generated folders.
+// the plugin from vendor/ + src/. Edit this file, not the generated folders.
 
 const MATT = 'vendor/mattpocock-skills/skills';
 const PSTACK = 'vendor/cursor-plugins/harness/pstack/claude-code';
