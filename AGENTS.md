@@ -11,7 +11,7 @@ This repo is the `oak` Claude Code plugin and, at the same root, its `oakstack` 
 
 ## Release
 
-`scripts/oak check` must pass. Every change to what the plugin ships carries a version bump in `.claude-plugin/plugin.json`; CI rejects a PR without one. When a commit can't be signed in the sandbox, stage the change and give the user the commit command.
+`scripts/oak check` must pass. It runs the build itself, so don't chain it after `scripts/oak build`, and don't follow it with `claude plugin validate`, which it also runs. Every change to what the plugin ships carries a version bump in `.claude-plugin/plugin.json`; CI rejects a PR without one. When a commit can't be signed in the sandbox, stage the change and give the user the commit command.
 
 ## Writing
 

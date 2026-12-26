@@ -16,7 +16,7 @@ version() { node -p "require('$1').version"; }
 
 cmd_build() { node "$ROOT/scripts/build.mjs"; }
 
-cmd_check() {  # generated output matches sources (CI runs this)
+cmd_check() {  # builds, then checks generated output matches sources and validates (CI runs this)
   cmd_build
   git -C "$ROOT" diff --exit-code --stat -- "${GENERATED[@]}" \
     || die "generated files are stale: run 'oak build' and commit"
