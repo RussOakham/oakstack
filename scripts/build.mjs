@@ -32,11 +32,14 @@ function walk(dir, out = []) {
   return out;
 }
 
-function copyTree(src, dest) {
+// `omit` lists paths (relative to ROOT) that stay out of the output: upstream
+// test suites and fixtures every device would otherwise download and agents grep.
+function copyTree(src, dest, omit = []) {
   if (!fs.existsSync(src)) return fail(`missing source: ${path.relative(ROOT, src)}`);
   if (fs.existsSync(dest)) return fail(`name collision: ${path.relative(ROOT, dest)}`);
+  const filter = (p) => !omit.some((o) => p === r(o) || p.startsWith(r(o) + path.sep));
   // dereference: Grok skips skill files that symlink outside the plugin.
-  fs.cpSync(src, dest, { recursive: true, dereference: true });
+  fs.cpSync(src, dest, { recursive: true, dereference: true, filter });
 }
 
 // A rewrite is [regex, replacement, { except: [path prefixes], required }].
@@ -115,7 +118,8 @@ for (const source of config.sources) {
     const base = path.basename(from);
     const name = as ?? source.rename?.[base] ?? base;
     const dest = r('skills', name);
-    copyTree(r(source.root, from), dest);
+    const omit = (source.omit ?? []).map((o) => path.join(source.root, o));
+    copyTree(r(source.root, from), dest, omit);
     if (!fs.existsSync(dest)) continue;
     if (name !== base) setFrontmatterName(path.join(dest, 'SKILL.md'), name);
     copied.push(dest);
@@ -135,6 +139,7 @@ for (const source of config.sources) {
     copyTree(r(from), r(to));
     copied.push(r(to));
   }
+  for (const o of source.omit ?? []) if (!fs.existsSync(r(source.root, o))) fail(`omit path missing upstream: ${o}`);
   const files = copied.flatMap((p) => (fs.statSync(p).isDirectory() ? walk(p) : [p]));
   rewriteFiles(files, source.rewrites);
   // Oak-facing descriptions for upstream skills whose own are human-facing summaries.

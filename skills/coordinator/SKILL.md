@@ -16,6 +16,14 @@ Grilling, triage and wayfinder run in the coordinator, because their output is t
 
 Point each worker at files by absolute path, including any skill it follows, and ask for a summary back, with logs left on disk. Read-only work uses `subagent_type: "Explore"`. Check a worker's claim against the diff or test output before building on it.
 
+## Context budget
+
+Every turn re-reads the whole context, so a long thread costs more per turn, and after a usage-limit pause the cold cache re-sends all of it at full price.
+
+- Keep tool output small. Run `git diff --stat` before any diff, read files by line range, and `cat` one file at a time. Send long command output to a file under `$TMPDIR` and read the lines you need.
+- Read another thread or transcript through its summary or a few recent messages, never in full.
+- Past ~150k tokens, finish the current phase, write its decisions to disk, and start the next phase in a fresh thread.
+
 ## Cost policy
 
 This section is Oak's single source for models and reasoning levels. It overrides the defaults in any skill Oak ships, including pstack's xhigh ladders and Fable seats. `~/.claude/rules/pstack-models.md`, written by `oak:setup`, applies it to pstack's roles.
