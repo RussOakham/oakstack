@@ -41,7 +41,11 @@ Common to both sizes:
 - First line: `Read <abs path of ../poteto-mode>/SKILL.md, then <abs path of ../poteto-mode>/worker.md, before anything else.` The absolute path stops the agent searching `~/.cursor/plugins/` for the skill.
 - The playbook to follow: `<abs path of ../poteto-mode/playbooks/>` plus `feature.md`, `bug-fix.md` or `refactoring.md`.
 
-Effort and retries follow the coordinator's cost policy. Several unblocked tickets that touch separate files may run as parallel workers, each with `isolation: "worktree"`.
+Effort and retries follow the coordinator's cost policy. Several unblocked tickets that touch separate files may run as parallel workers, each with `isolation: "worktree"`:
+
+- That needs `scripts/worktree-setup.sh` in the base branch. If it's missing, run `oak:worktrees` first.
+- Add to each brief: "First create `<branch>` from `<base>`, because your worktree may start from the remote's default branch. Then run `bash scripts/worktree-setup.sh`. If it fails, stop and return the error."
+- When the script can't run in a worker, for example because a sandbox blocks the package store, build the tickets one after another in this checkout.
 
 ## 4. Verify (coordinator)
 

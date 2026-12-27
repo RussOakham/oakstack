@@ -4,7 +4,7 @@ A personal software delivery lifecycle as one Claude Code plugin, `oak`. It comb
 
 - [Matt Pocock's skills](https://github.com/mattpocock/skills) for wayfinding, alignment, scoping and tickets.
 - [pstack](https://github.com/cursor/plugins/tree/main/pstack) (`poteto-mode`) for build, verification, review and shipping.
-- Oak's own skills (`oak`, `setup`, `build`, `review`, `coordinator`) that join them, with one rule: **the main thread coordinates; subagents do the work.**
+- Oak's own skills (`oak`, `setup`, `build`, `review`, `worktrees`, `coordinator`) that join them, with one rule: **the main thread coordinates; subagents do the work.**
 
 ## Install
 
@@ -41,6 +41,8 @@ Each phase can also be run on its own:
 | Build a ticket | `/oak:build <ticket>` |
 | Review | `/oak:review [base]` |
 | Ship | `/oak:poteto-mode open a pr` |
+
+`/oak:worktrees` gets a repo ready for several agents at once: it adds one script that gives each new git worktree its packages, env files and generated code, and proves it. Setup runs it for you. In a repo that isn't ready, asking for a worktree gets you a question first: prepare the repo, or make a plain worktree.
 
 ## Updates
 

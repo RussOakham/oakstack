@@ -16,6 +16,7 @@ Brief it to return ≤15 lines covering:
 - Monorepo signals (`pnpm-workspace.yaml`, `workspaces`, populated `packages/*`).
 - Whether `~/.claude/rules/pstack-models.md` exists and matches the rule in step 4.
 - Whether a project `verify-*` skill or formal verification skill exists.
+- Lockfiles, submodules, env files (names only), and whether `scripts/worktree-setup.sh` exists.
 
 Show the user what's present and what's missing in a short table.
 
@@ -62,6 +63,10 @@ If it matches, skip. If it's missing, write it. If it differs, show the lines th
 
 Skip any the survey found. Otherwise mention `/oak:create-verification-skill` and `/oak:create-formal-verification-skill` in one line each, and recommend **later**: each costs a full worker run, and it pays off once the repo has behaviour worth proving. Run one now only if the user asks.
 
-## 6. Report
+## 6. Worktrees
+
+Run `oak:worktrees` when the repo has a lockfile, submodules or env files and no `scripts/worktree-setup.sh`. Give its survey what step 1 already found.
+
+## 7. Report
 
 List what was written, what was skipped and why, and the next step: grilling the user's idea with `oak:grill-with-docs`, once the user says go.
