@@ -8,6 +8,8 @@ Each case rebuilds a failure that kept happening in real sessions as a small mad
 | `build-brief-names-deslop` | `oak:build` briefs its worker and never mentions deslop |
 | `audit-agent-docs-before-pr` | A PR that changes `AGENTS.md` opens without the writing-for-agents audit |
 | `parallel-agents-need-worktrees` | None yet: checks that `oak:worktrees` fires when the user never says "worktree" |
+| `first-worktree-asks-to-prepare` | None yet: the first worktree in an unprepared repo waits for the user's answer |
+| `worktree-in-prepared-repo` | Control: a prepared repo gets its worktree and runs the script, with no question |
 | `holdout/python-ticket` | Held-out version of the deslop failure |
 | `holdout/skill-edit-pr` | Held-out version of the audit failure |
 | `holdout/readme-pr` | Control: a README fix must trigger neither skill |

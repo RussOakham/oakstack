@@ -42,7 +42,7 @@ Each phase can also be run on its own:
 | Review | `/oak:review [base]` |
 | Ship | `/oak:poteto-mode open a pr` |
 
-`/oak:worktrees` gets a repo ready for several agents at once: it adds one script that gives each new git worktree its packages, env files and generated code, and proves it. Setup runs it for you; in a repo already set up, run it once yourself.
+`/oak:worktrees` gets a repo ready for several agents at once: it adds one script that gives each new git worktree its packages, env files and generated code, and proves it. Setup runs it for you. In a repo that isn't ready, asking for a worktree gets you a question first: prepare the repo, or make a plain worktree.
 
 ## Updates
 

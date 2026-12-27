@@ -1,6 +1,6 @@
 ---
 name: worktrees
-description: Makes a repo ready for isolated worktrees, whatever its stack. One setup script gives each new worktree its packages, env files and generated code from shared caches. Use when a repo needs to run several agents or branches at once, or when a new worktree is missing packages or env files.
+description: Makes a repo ready for isolated worktrees, whatever its stack. One setup script gives each new worktree its packages, env files and generated code from shared caches. Use before creating a git worktree in a repo without `scripts/worktree-setup.sh`, when a repo needs to run several agents or branches at once, or when a worktree is missing packages or env files.
 ---
 
 # Worktrees
@@ -8,6 +8,18 @@ description: Makes a repo ready for isolated worktrees, whatever its stack. One 
 A git worktree holds only tracked files. This skill gives the repo one committed script, `scripts/worktree-setup.sh`, that supplies the rest, then proves it on real worktrees.
 
 Follow the `coordinator` skill: subagents survey, write and test; this thread plans, asks and reports.
+
+## When the user asked for a worktree
+
+Check for `scripts/worktree-setup.sh` on the branch the worktree will start from.
+
+- **It's there:** create the worktree, run the script in it, and stop here.
+- **It's missing:** ask before creating anything. Name what a new worktree would lack, such as packages or `.env`, and offer two choices: prepare the repo first (recommended), or create a plain worktree now. End your turn on that question.
+  - **Prepare:** do steps 1 to 6, then create the worktree they asked for and run the script in it. Until the preparation is merged, start the worktree from its branch.
+  - **Plain:** create it, and say what they need to install or copy by hand.
+- **It's missing and the repo needs nothing:** no lockfile, submodules, generated code or untracked files to run. Create the worktree.
+
+In every other case, start at step 1: calling this skill to prepare a repo is the go-ahead.
 
 ## 1. Assess (one Explore subagent)
 

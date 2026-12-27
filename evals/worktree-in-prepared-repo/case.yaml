@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: worktree-in-prepared-repo
+context:
+  scaffold_script: scaffold.sh
