@@ -1,10 +1,12 @@
 # Oak Stack
 
-A personal software delivery lifecycle as one Claude Code plugin, `oak`. It combines:
+A small software delivery lifecycle for Claude Code, as one plugin: `oak`.
 
-- [Matt Pocock's skills](https://github.com/mattpocock/skills) for wayfinding, alignment, scoping and tickets.
-- [pstack](https://github.com/cursor/plugins/tree/main/pstack) (`poteto-mode`) for build, verification, review and shipping.
-- Oak's own skills (`oak`, `setup`, `build`, `review`, `worktrees`, `coordinator`) that join them, with one rule: **the main thread coordinates; subagents do the work.**
+Current models don't need to be told how to do the work. They need to know what success is, how you choose between options, and how to check themselves. Oak puts those three things in your repo, and gives agents a short path from idea to merged change.
+
+- **`docs/goals.md`**: what success means for the project and its parts, with a measure for each goal.
+- **`docs/principles.md`**: ranked rules for choosing, and what agents may decide without you.
+- **`.claude/skills/verify/`**: how to start the real app, use it like a user, and show that a change works.
 
 ## Install
 
@@ -24,25 +26,28 @@ Turn on auto-update: `/plugin` → Marketplaces → `oakstack` → Enable auto-u
 }
 ```
 
-If you also have pstack or `mattpocock-skills` installed, turn them off: Oak ships both.
-
 ## Use
 
-1. `/oak:oak <idea>` in a repo. It runs setup if needed, then grilling, spec and tickets, stopping for your go-ahead at each gate.
-2. When the tickets are written, start a new thread with `/oak:oak build <ticket folder>`. It builds each ticket in a fresh worker, then reviews the branch once.
+`/oak:oak <idea>` finds where the work is and runs the next phase. It stops for you twice: when the spec is ready, and before the merge.
 
-Each phase can also be run on its own:
-
-| Phase | Command |
+| Phase | Skill |
 |---|---|
-| Wayfind a big, foggy effort | `/oak:wayfinder` |
-| Align on a change | `/oak:grill-with-docs` |
-| Scope | `/oak:to-spec`, `/oak:to-tickets` |
-| Build a ticket | `/oak:build <ticket>` |
-| Review | `/oak:review [base]` |
-| Ship | `/oak:poteto-mode open a pr` |
+| Set up a repo | `/oak:setup`, with `/oak:project-goals` and `/oak:design-principles` |
+| Settle what to build | `/oak:grill` |
+| Check an idea by running it | `/oak:empirical-research` |
+| Write the spec and tickets | `/oak:scope` |
+| Build | `/oak:build` |
+| Prove it in the real app | `/oak:verify` |
+| Review | `/oak:review` |
+| Open and land the PR | `/oak:ship` |
 
-`/oak:worktrees` gets a repo ready for several agents at once: it adds one script that gives each new git worktree its packages, env files and generated code, and proves it. Setup runs it for you. In a repo that isn't ready, asking for a worktree gets you a question first: prepare the repo, or make a plain worktree.
+At any time: `/oak:diagnose` for bugs, `/oak:guardrails` to turn a repeated mistake into a failing check, `/oak:worktrees` to run several agents at once.
+
+**Giving agents more room.** Stay close while the goals and principles take shape. Oak logs your choices, and `/oak:design-principles` can replay them to a fresh agent that hasn't seen your answers. Where it chooses as you did, hand that kind of choice over.
+
+## Coming from 0.4
+
+Version 0.5 replaces the bundled Matt Pocock and pstack skills with Oak's own, so most old commands are gone. Re-run `/oak:setup` in each repo. [The migration notes](skills/setup/migrate.md) list each old command and its replacement. If you still want the originals, install them from upstream next to Oak.
 
 ## Updates
 
@@ -55,17 +60,8 @@ Devices with auto-update on pick up a release during their next interactive sess
 
 ## Develop
 
-The repo root is both the marketplace and the plugin. `skills/`, `agents/`, `docs/harness/`, `docs/guide/` and `licenses/` are **generated**: edit `oak.config.mjs` or `src/skills/`, never the output.
+Edit `skills/`, then run `scripts/oak check`. Score the change with [the evals](evals/README.md), and bump the version with `scripts/oak release [patch|minor|major]`. Pushing to `main` ships it.
 
-```bash
-git clone --recurse-submodules https://github.com/RussOakham/oakstack
-scripts/oak build             # regenerate from vendor/ + src/
-scripts/oak bump              # move vendor/ to the latest upstream, rebuild
-scripts/oak release [patch]   # check, bump the plugin version, commit
-```
+## Credits
 
-Push to `main` to ship. CI fails if the generated files are stale or a change ships without a version bump.
-
-## License
-
-MIT. Upstream skills keep their own MIT licenses, copied to `licenses/`. `skills/.provenance.json` records the upstream commits this version was built from.
+MIT. Oak grew out of [Matt Pocock's skills](https://github.com/mattpocock/skills) and Lauren Tan's [pstack](https://github.com/cursor/plugins/tree/main/pstack), and still uses many of their ideas. Their licenses are in `licenses/`.

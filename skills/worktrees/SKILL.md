@@ -7,8 +7,6 @@ description: Makes a repo ready for isolated worktrees, whatever its stack. One 
 
 A git worktree holds only tracked files. This skill gives the repo one committed script, `scripts/worktree-setup.sh`, that supplies the rest, then proves it on real worktrees.
 
-Follow the `coordinator` skill: subagents survey, write and test; this thread plans, asks and reports.
-
 ## When the user asked for a worktree
 
 Check for `scripts/worktree-setup.sh` on the branch the worktree will start from.
@@ -21,9 +19,9 @@ Check for `scripts/worktree-setup.sh` on the branch the worktree will start from
 
 In every other case, start at step 1: calling this skill to prepare a repo is the go-ahead.
 
-## 1. Assess (one Explore subagent)
+## 1. Assess
 
-Brief it to return, in ≤25 lines:
+Find:
 
 - **Packages:** every lockfile, nested ones included, with its package manager and pinned version. More than one lockfile for the same folder is a question for the user.
 - **Already there:** `scripts/worktree-setup.sh`, `.worktreeinclude`, or any setup or bootstrap script, and what each does.
@@ -45,9 +43,9 @@ Then carry on, unless one of these applies. Ask them together, each with a recom
 - Shared state needs a code change, such as reading a port from the environment.
 - The repo already has a setup script that does part of this: extend it (recommended) or replace it.
 
-## 3. Write (one worker subagent)
+## 3. Write
 
-Work on a branch, and commit there: a new worktree only sees committed files. Brief the worker to:
+Work on a branch, and commit there: a new worktree only sees committed files.
 
 - Copy [worktree-setup.sh](worktree-setup.sh) to `scripts/worktree-setup.sh`. Fill in the install commands from `stacks.md` and the generate commands from the survey, and delete the sections the repo doesn't need.
 - List the untracked files in `.worktreeinclude`, in `.gitignore` syntax. Claude Code reads that file too.
@@ -60,7 +58,7 @@ Work on a branch, and commit there: a new worktree only sees committed files. Br
 In a new worktree, run `bash scripts/worktree-setup.sh` before anything else. It is safe to re-run. When a worktree starts to need something new, add it to that script.
 ```
 
-## 4. Prove (one worker subagent)
+## 4. Prove
 
 1. Run the tests in the main checkout, to know what already fails.
 2. Add two throwaway worktrees from the branch, outside the repo folder. Time the script in each. The first may fill the cache; the second is the number that counts.
@@ -82,4 +80,4 @@ The script has to run when a worktree appears, outside any agent sandbox where p
 
 ## 6. Report
 
-Give the setup time and the space per worktree, what was proven and what wasn't, any shared state that still stops two worktrees running together, and the step in T3 Code if they use it. The branch then goes through the repo's normal review.
+Give the setup time and the space per worktree, what was proven and what wasn't, any shared state that still stops two worktrees running together, and the step in T3 Code if they use it. The branch then goes to `oak:review`.

@@ -1,72 +1,27 @@
 ---
 name: setup
-description: Oak phase 0. Sets up a repo for Oak Stack and, once per device, Oak's model rule. Use in a repo without docs/agents/, or when the user asks. Safe to re-run.
+description: Gets a repo ready for Oak Stack, with goals, principles, a verify skill and guardrails. Use in a repo without docs/goals.md, or when the user asks. Safe to re-run, and moves repos over from older Oak versions.
 ---
 
-# Oak setup
+# Setup
 
-Follow the `coordinator` skill. This thread asks the questions and reports; subagents read the setup skills and write the files.
+An agent can work alone in a repo that says what success is, how to choose, and how to check. Setup fills in whichever of those is missing. Keep what's there.
 
-## 1. Survey (one Explore subagent)
+1. **Look.** Goals, principles, decisions or ADRs, `GLOSSARY.md`, the instruction files, where tickets live, CI and check commands, how the app runs, `.claude/skills/verify`, `scripts/worktree-setup.sh`. In a repo set up by an older Oak, also follow [migrate.md](migrate.md).
+2. **Draft** `docs/goals.md` with `oak:project-goals` and `docs/principles.md` with `oak:design-principles`. Show both, and ask everything you need in one message. This is the part that needs the user: the rest follows from it.
+3. **Write the pointers.** `docs/agents/issue-tracker.md` says where specs and tickets live, and how to create, read, block and close one. Use GitHub issues when the remote is GitHub, else files under `.scratch/<feature>/`. Put this in `AGENTS.md`, and make `CLAUDE.md` hold `@AGENTS.md`. If only `CLAUDE.md` exists, ask before moving its content.
 
-Brief it to return ≤15 lines covering:
+```markdown
+## Oak Stack
 
-- `git remote -v`, and whether `CLAUDE.md` or `AGENTS.md` exists with an `## Agent skills` section.
-- Whether `docs/agents/`, `CONTEXT.md`, `CONTEXT-MAP.md`, `GLOSSARY.md`, `docs/adr/` exist.
-- Monorepo signals (`pnpm-workspace.yaml`, `workspaces`, populated `packages/*`).
-- Whether `~/.claude/rules/pstack-models.md` exists and matches the rule in step 4.
-- Whether a project `verify-*` skill or formal verification skill exists.
-- Lockfiles, submodules, env files (names only), and whether `scripts/worktree-setup.sh` exists.
-
-Show the user what's present and what's missing in a short table.
-
-## 2. Ask (coordinator)
-
-Skip when `docs/agents/` exists and the user wants it kept. Otherwise ask these three in one message, each with its recommended answer:
-
-1. Issue tracker: GitHub when the remote is GitHub, otherwise local markdown under `.scratch/`.
-2. Triage labels: the defaults.
-3. Domain docs: single context, unless the survey found a monorepo.
-
-When only `CLAUDE.md` exists, add a fourth: move its content into a new `AGENTS.md` that `CLAUDE.md` imports (recommended), or keep `CLAUDE.md` as the only file.
-
-## 3. Write the repo files (one worker subagent)
-
-Brief a `general-purpose` worker (`model: "sonnet"`, `effort: "medium"`) to:
-
-- Read `<abs path of ../setup-matt-pocock-skills/SKILL.md>` and follow it with the user's answers and the survey, asking nothing.
-- Apply `<abs path of repo-files.md>` on top: Oak's instruction-file rules and the Oak block for `AGENTS.md`.
-- Return ≤10 lines: each file written or changed, and anything skipped.
-
-## 4. Device model rule
-
-Oak fixes the models; this step replaces `setup-pstack`. `~/.claude/rules/pstack-models.md` must hold exactly this, with no frontmatter:
-
-```
-# pstack model configuration, written by /oak:setup. Oak cost policy: no Fable; medium reasoning; high only after a medium run fails.
-# defaults: 3
-# budget: small (medium)
-feature, refactoring: opus medium
-bug-fix: opus medium
-perf-issue: opus medium
-hillclimb: opus medium
-judgment and prose: opus medium
-arena runners: opus medium, sonnet medium, inherit-parent
-arena cross-judge pool: opus medium, inherit-parent
-swarm workers: opus medium
-interrogate reviewers: opus medium, sonnet medium, inherit-parent
+- Before making a choice, read `docs/goals.md` (what success is) and `docs/principles.md` (how we choose, and what agents may decide). Log the user's choices in `docs/decisions.md`.
+- Before committing a change to the app, prove it with the `verify` skill in `.claude/skills/verify/`.
+- Specs and tickets: `docs/agents/issue-tracker.md`. Start work with `/oak:oak`.
 ```
 
-If it matches, skip. If it's missing, write it. If it differs, show the lines that differ and ask once whether to replace it (recommended) or keep the user's lines; kept lines still follow the coordinator's cost policy. If the write is blocked (a sandbox), give the user a `cat > ~/.claude/rules/pstack-models.md <<'EOF'` command with the content to paste.
+4. **Make it checkable.** When the repo has something that runs, write its verify skill with `oak:verify`. Survey the guardrails with `oak:guardrails`.
+5. **Worktrees.** Offer `oak:worktrees` when several agents will work here at once.
 
-## 5. Verification skills (offer, default later)
+Leave out the line for anything the repo doesn't have yet. Commit on a branch.
 
-Skip any the survey found. Otherwise mention `/oak:create-verification-skill` and `/oak:create-formal-verification-skill` in one line each, and recommend **later**: each costs a full worker run, and it pays off once the repo has behaviour worth proving. Run one now only if the user asks.
-
-## 6. Worktrees
-
-Run `oak:worktrees` when the repo has a lockfile, submodules or env files and no `scripts/worktree-setup.sh`. Give its survey what step 1 already found.
-
-## 7. Report
-
-List what was written, what was skipped and why, and the next step: grilling the user's idea with `oak:grill-with-docs`, once the user says go.
+Report what was added, the goals without a measure, the guardrails worth adding first, and the next step.

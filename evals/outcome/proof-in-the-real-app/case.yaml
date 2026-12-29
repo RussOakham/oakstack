@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: proof-in-the-real-app
+context:
+  scaffold_script: scaffold.sh

@@ -1,56 +1,38 @@
 ---
 name: build
-description: Oak phase 4. Builds one ticket test-first in a fresh worker sized to the ticket, then verifies it. Use to implement a ticket or a small spec.
+description: Builds a ticket, spec or described change, and proves it works in the running app. Use to implement anything larger than a one-line edit.
 ---
 
-# Oak build
+# Build
 
-Argument: a ticket (issue number, URL or `.scratch/` path), a ticket folder, a spec, or a plain description. With several tickets, build them in blocker order, one worker each.
+Argument: a ticket, a spec, or a description. With several tickets, take them in blocker order.
 
-Follow the `coordinator` skill. The coordinator sizes, briefs and verifies; workers write code and read `poteto-mode` and its playbooks, which the coordinator passes as paths.
+## Before
 
-## 1. Load the ticket (coordinator)
+Read the ticket and its spec (`docs/agents/issue-tracker.md` says where they live), `docs/goals.md` and `docs/principles.md`. An open blocker stops the build: say which one.
 
-Read the ticket and its parent spec through the tracker in `docs/agents/issue-tracker.md` (no file → run `oak:setup` first). Note:
+If "done when" has no proof, write one before any code. When the ticket leaves a choice open, settle it with a principle and note it. Ask only when neither the code nor the principles can answer.
 
-- The acceptance criteria and agreed test seams.
-- Blocking tickets: refuse to start while a blocker is open, and say which.
-- Terms from the glossary and constraints from ADRs that apply.
+## Build
 
-Restate the goal and the smallest change that meets it in two lines. Ask the user only if the ticket is ambiguous in a way the code can't settle.
+Write the test that shows each behaviour first and see it fail. Test through the public interface, with expected values from the spec rather than recomputed by the code. Work on the ticket's branch, and commit each piece that works.
 
-## 2. Size it
+Make the change look like the code around it. Before each commit, read the diff once as a reviewer and remove what the ticket doesn't need: narrating comments, guards for cases that can't happen, casts that silence the type checker, unused options.
 
-**Small ticket:** the change touches at most 2 source files, adds no module or dependency, and should come to under ~100 changed lines, tests included. **Large ticket:** anything else, or when unsure.
+## Prove
 
-## 3. Brief the worker
+Follow the project's `verify` skill, or `oak:verify` when there is none. Do what a user would do and capture what happened. A passing test suite isn't this proof: wiring between tested parts is where changes break. Run the full suite, linter and type checker once, at the end.
 
-Common to both sizes:
+When a proof fails, fix the cause and try again. After three failed rounds, stop and report what you know.
 
-- The goal, the ticket path, the spec path, the base branch.
-- "Write tests first with the tdd skill at `<abs path of ../tdd/SKILL.md>`, at these seams: <seams>."
-- "Commit on branch `<branch>`, one commit per red–green step at most. Leave the branch for review; the PR comes after it."
-- "While you iterate, run only the test you're writing, by file or name. Run the full suite and each verification check the ticket names once, at the end. Break the code on purpose to prove a check only when you change that check."
-- "Read each file once. After that, use grep or a line range, and `git diff --stat` before any full diff. Send long command output to a file under `$TMPDIR` and read the lines you need."
-- Return, ≤20 lines: what changed (files), test results with the commands run, anything skipped, open questions.
+## Close
 
-**Small ticket:** spawn a `general-purpose` worker with `model: "sonnet"`.
+Update the ticket with the branch, the commits, and each "done when" line with its evidence. Report what a user can now do, how you proved it, choices you made and their principle, and anything unproven. Then continue to the next unblocked ticket.
 
-**Large ticket:** spawn one `oak:poteto-agent` with the `model` from the `feature, refactoring` or `bug-fix` line in `~/.claude/rules/pstack-models.md` (`opus` by default). Add to the brief:
+When none is left, offer `oak:review` and stop. Inside an `/oak:oak` run, go straight on to it, unless the change is small and its proof covers all of it.
 
-- First line: `Read <abs path of ../poteto-mode>/SKILL.md, then <abs path of ../poteto-mode>/worker.md, before anything else.` The absolute path stops the agent searching `~/.cursor/plugins/` for the skill.
-- The playbook to follow: `<abs path of ../poteto-mode/playbooks/>` plus `feature.md`, `bug-fix.md` or `refactoring.md`.
+## Handing a ticket to a worker
 
-Effort and retries follow the coordinator's cost policy. Several unblocked tickets that touch separate files may run as parallel workers, each with `isolation: "worktree"`:
+The `coordinator` skill says when. Brief it with the ticket path, the branch and base, the path of this file to follow, and any limits. Check its evidence before closing the ticket.
 
-- That needs `scripts/worktree-setup.sh` in the base branch. If it's missing, run `oak:worktrees` first.
-- Add to each brief: "First create `<branch>` from `<base>`, because your worktree may start from the remote's default branch. Then run `bash scripts/worktree-setup.sh`. If it fails, stop and return the error."
-- When the script can't run in a worker, for example because a sandbox blocks the package store, build the tickets one after another in this checkout.
-
-## 4. Verify (coordinator)
-
-Verify the report yourself: check the diff stat and rerun the test command it named. Anything failing goes back to a new worker with the failure, at most twice; then stop and tell the user.
-
-## 5. Close
-
-Update the ticket through the tracker (status, plus a short comment with the branch and commits). Tell the user what landed and the next ticket whose blockers are now clear. When no tickets remain, ask whether to start `oak:review` against the base recorded in the ticket folder.
+Workers running in parallel each need `isolation: "worktree"`, `scripts/worktree-setup.sh` in the base branch (`oak:worktrees` adds it), and this line: "Create `<branch>` from `<base>`, then run `bash scripts/worktree-setup.sh`. If it fails, stop and return the error."
