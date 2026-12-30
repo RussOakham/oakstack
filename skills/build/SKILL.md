@@ -9,15 +9,17 @@ Argument: a ticket, a spec, or a description. With several tickets, take them in
 
 ## Before
 
-Read the ticket and its spec (`docs/agents/issue-tracker.md` says where they live), `docs/goals.md` and `docs/principles.md`. An open blocker stops the build: say which one.
+Read the ticket and its spec (`docs/agents/issue-tracker.md` says where they live), `docs/goals.md`, `docs/principles.md` and `docs/architecture.md`. An open blocker stops the build: say which one.
 
 If "done when" has no proof, write one before any code. When the ticket leaves a choice open, settle it with a principle and note it. Ask only when neither the code nor the principles can answer.
 
 ## Build
 
-Write the test that shows each behaviour first and see it fail. Test through the public interface, with expected values from the spec rather than recomputed by the code. Work on the ticket's branch, and commit each piece that works.
+Write the test that shows each behaviour first and see it fail. Test through the public interface, with expected values from the spec rather than recomputed by the code. Test what this code decides, and trust the compiler and the libraries: when a function starts by parsing its input with Zod, test the rules that follow and any custom rule in the schema, and leave Zod's own checks to Zod. Work on the ticket's branch, and commit each piece that works.
 
-Make the change look like the code around it, unless that code is a workaround: then fix the cause or say so, rather than copy it. Before each commit, read the diff once as a reviewer and remove what the ticket doesn't need: narrating comments, guards for cases that can't happen, casts that silence the type checker, unused options.
+Make the change look like the code around it, unless that code is a workaround: then fix the cause or say so, rather than copy it. Before each commit, read the diff once as a reviewer and remove what the ticket doesn't need: narrating comments, guards for cases that can't happen, casts that silence the type checker, unused options, tests of a library.
+
+Docs and comments describe the code as it is now. Rewrite the lines your change made untrue, wherever they are, as if the code had always been this way. What it used to do, and why it changed, goes in the commit message, the changelog and `docs/decisions.md`.
 
 ## Prove
 

@@ -16,4 +16,4 @@ For an interface or a feel question, build two or three rough versions the user 
 
 Label each claim **ran it**, **read it** or **guess**. A recommendation that rests on a guess names the check that would settle it.
 
-Lead with the answer. When the finding will outlive the thread, save it to `docs/research/<slug>.md` with the date, the commands and the output. Delete the prototype, or keep it on a branch that the note names.
+Lead with the answer. When a later choice will rest on the finding, save it to `docs/research/<slug>.md` with the date, the commands and the output. Delete the prototype, or keep it on a branch that the note names.

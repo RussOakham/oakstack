@@ -28,7 +28,7 @@ for (const name of skills) {
 }
 if (total > LIMITS.allSkills) problems.push(`skills: ${total} words in all, over ${LIMITS.allSkills}. Cut something before adding.`);
 
-const docs = [...walk('skills'), ...walk('docs'), 'README.md', 'AGENTS.md', 'evals/README.md'].filter((f) => f.endsWith('.md'));
+const docs = [...walk('skills'), ...walk('docs'), 'README.md', 'CHANGELOG.md', 'AGENTS.md', 'evals/README.md'].filter((f) => f.endsWith('.md'));
 for (const file of docs) {
   const text = read(file);
   for (const [, target] of text.matchAll(/\]\(([^)\s#]+)[^)]*\)/g)) {

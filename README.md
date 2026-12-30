@@ -2,10 +2,11 @@
 
 A small software delivery lifecycle for Claude Code, as one plugin: `oak`.
 
-Current models don't need to be told how to do the work. They need to know what success is, how you choose between options, and how to check themselves. Oak puts those three things in your repo, and gives agents a short path from idea to merged change.
+Current models don't need to be told how to do the work. They need to know what success is, how you choose between options, and how to check themselves. Oak puts those things in your repo, and gives agents a short path from idea to merged change.
 
 - **`docs/goals.md`**: what success means for the project and its parts, with a measure for each goal.
 - **`docs/principles.md`**: ranked rules for choosing, and what agents may decide without you.
+- **`docs/architecture.md`**: the structure, data boundaries and testing strategy, settled before the first feature.
 - **`.claude/skills/verify/`**: how to start the real app, use it like a user, and show that a change works.
 
 ## Install
@@ -65,9 +66,24 @@ When the same comment comes up twice, the rule lives too low, and `guardrails` m
 
 **Giving agents more room.** Stay close while the goals and principles take shape. Oak logs your choices, and `/oak:design-principles` can replay them to a fresh agent that hasn't seen your answers. Where it chooses as you did, hand that kind of choice over.
 
-## Coming from 0.4
+## What gets written down
 
-Version 0.5 replaces the bundled Matt Pocock and pstack skills with Oak's own, so most old commands are gone. Re-run `/oak:setup` in each repo. [The migration notes](skills/setup/migrate.md) list each old command and its replacement. If you still want the originals, install them from upstream next to Oak.
+A document stays only if a later agent or person will act on it. Pages that guide say what is true now and get rewritten in place. Records keep the history.
+
+| Where | Holds | Kind |
+|---|---|---|
+| `docs/goals.md` | What success is, with measures | Guide |
+| `docs/principles.md` | How to choose, and what agents may decide | Guide |
+| `docs/architecture.md` | Structure, data boundaries, what is tested and what isn't | Guide |
+| `GLOSSARY.md` | Words the project uses in its own way, once there are some | Guide |
+| `.claude/skills/verify/` | How to run and check the app, and its feature map | Guide |
+| `AGENTS.md`, `docs/agents/issue-tracker.md` | Pointers to the above, and where tickets live | Guide |
+| `docs/decisions.md` | One row for each choice you made, and why | Record |
+| `docs/research/` | Measurements that a later choice rests on | Record, dated |
+| Your tracker: GitHub issues, or `.scratch/` | One spec for a piece of work, and tickets when it needs splitting | Closed when it ships |
+| The PR | Proof, risk and how to undo it | Record |
+
+There are no ADR files. A row in `docs/decisions.md` does that job, and links to a spec or research note when the reasoning is longer. ADRs already in a repo stay.
 
 ## Updates
 
@@ -80,7 +96,7 @@ Devices with auto-update on pick up a release during their next interactive sess
 
 ## Develop
 
-Edit `skills/`, then run `scripts/oak check`. Score the change with [the evals](evals/README.md), and bump the version with `scripts/oak release [patch|minor|major]`. Pushing to `main` ships it.
+Edit `skills/`, then run `scripts/oak check`. Score the change with [the evals](evals/README.md), and bump the version with `scripts/oak release [patch|minor|major]`. Pushing to `main` ships it. [The changelog](CHANGELOG.md) says what each version changed.
 
 ## Credits
 

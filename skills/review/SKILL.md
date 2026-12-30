@@ -7,9 +7,9 @@ description: Reviews a branch once against its spec, the project's principles an
 
 Argument: the base (default: `Base:` in the spec, else the merge-base with the main branch).
 
-The reviewer starts fresh: a subagent that didn't write the code. Give it the base, the spec, `docs/goals.md`, `docs/principles.md`, any coding standards, and this brief:
+The reviewer starts fresh: a subagent that didn't write the code. Give it the base, the spec, `docs/goals.md`, `docs/principles.md`, `docs/architecture.md`, any coding standards, and this brief:
 
-> Find what is wrong with `git diff <base>...HEAD`. Check that each "done when" line holds in the running app, that nothing was added that the spec didn't ask for, and that the change follows the principles. Then try to break it. Prove a finding by running something, and give the command and output. A finding you can't prove is a judgement: name the principle or standard behind it. Leave out anything a tool already enforces. Finding nothing is a valid result.
+> Find what is wrong with `git diff <base>...HEAD`. Check that each "done when" line holds in the running app, that nothing was added that the spec didn't ask for, that the change follows the principles and the architecture, that docs and comments are true of the code as it is now, and that no test only tests a library or the compiler. Then try to break it. Prove a finding by running something, and give the command and output. A finding you can't prove is a judgement: name the principle or standard behind it. Leave out anything a tool already enforces. Finding nothing is a valid result.
 
 One reviewer is the default. Add a second, told only to break it, when a mistake would be hard to undo once shipped: sign-in, taking payments, migrating stored data, a published interface. Keep the first one's findings from it.
 

@@ -17,7 +17,7 @@ description: Opens a pull request a reviewer can trust, sees it through CI, and 
    - Check each comment, bots included, against the code before you change anything. Fix what's real, and decline the rest with a reason.
    - If fixes start to make the PR grow, stop and ask.
 4. **Merge** when all of this is true of the latest commit: every change has proof, required checks pass, each comment is fixed or answered, nobody is still asking for changes, and the branch is up to date with its base. Follow the user's own merging rules. With none, ask first, and say what could go wrong.
-5. **Clean up.** Close the ticket, delete the branch and its worktree, and update `Now` in `docs/goals.md` if a measure moved.
+5. **Clean up.** Close the ticket and spec, which are now history: anything still worth knowing belongs in the code or `docs/`. Then delete the branch and its worktree, and update `Now` in `docs/goals.md` if a measure moved.
 
 ## Comments on GitHub
 

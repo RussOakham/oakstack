@@ -19,12 +19,13 @@ Work from the decisions already made, without a new interview. Publish it where 
 **Done when:**
 - [ ] <behaviour a user can see>. Proof: <what to run or do in the real app, and what it shows>
 
+**Shape:** <the module that owns it, the interface that changes, the data that crosses a boundary and its schema, and the seam it's tested at>
 **Decided:** <choices the builder must keep, each with its reason or principle>
 **Out of scope:** <what a builder might reasonably add>
 **Limits:** <data, interfaces or time to respect, when there are any>
 ```
 
-Each "done when" line has a proof in the running app. Tests alone are enough only for a library or a pure refactor. Leave out file paths and step-by-step instructions, because they go stale and the builder can see the code.
+Each "done when" line has a proof in the running app. Tests alone are enough only for a library or a pure refactor. Keep the shape to names and contracts. Leave out file paths and step-by-step instructions, because they go stale and the builder can see the code.
 
 ## Tickets
 

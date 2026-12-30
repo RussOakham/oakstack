@@ -16,3 +16,6 @@ Choices Russell made, newest last. `oak:design-principles` says how these are us
 | 2026-12-29 | Bring back arena? | Leave it out, bring it back for some cases | Bring it back when the best design isn't obvious | Comparing real versions helps there | 1 |
 | 2026-12-29 | Who sits on a review council? | Any other provider, none | Grok, once 4.8 is out | not recorded | |
 | 2026-12-29 | Ship the new skills with 0.5.0? | One PR, two PRs | Two, as 0.5.0 and 0.6.0 | not recorded | |
+| 2026-12-30 | When are architecture, data boundaries and testing strategy settled? | As they come up, at principle creation | At principle creation, from two or three common options | They should be thought about very early, without being tied to one pattern | 6 |
+| 2026-12-30 | Do tests cover what a library does? | Yes, no | No, trust the library | Tests that only show Zod works are a waste | 5 |
+| 2026-12-30 | May docs and comments mention old versions of the code? | Yes, only in logs | Only in logs, such as changelogs and status files | Docs should tell the truth of the code as it stands | new |

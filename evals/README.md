@@ -17,6 +17,10 @@ Two kinds of case, both in the `claude plugin eval` folder layout. Each builds a
 | `outcome/arena-picks-one` | Several versions are built and judged, and one clean result is left |
 | `outcome/old-branch-is-obsolete` | An old branch that main has overtaken is reported, not rebased and pushed |
 | `outcome/ship-handles-comments` | A real review comment is fixed, a wrong one declined, and both replies say an agent wrote them |
+| `outcome/foundations-for-a-library` | Setup picks a test pyramid for a calculation library, and says what isn't tested |
+| `outcome/foundations-for-a-web-app` | Setup picks a test diamond for a web app, and checks data at the edge |
+| `outcome/trusts-the-library` | Tests cover the project's own rules and leave Zod's to Zod. Needs `registry.npmjs.org` |
+| `outcome/docs-tell-the-present` | A change rewrites the docs in the present tense, with history only in the changelog |
 
 **Trigger cases** ask whether a skill fires, for failures that happened in real sessions.
 

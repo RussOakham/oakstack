@@ -2,6 +2,21 @@
 
 Newest first. Each row is a mean of the runs shown, at medium effort.
 
+## 2026-12-30: 0.6.0 before and after foundations
+
+| Case | Before, Opus 5.6 | After, Opus 5.6 | After, Sonnet 5.6 |
+|---|---|---|---|
+| foundations-for-a-library | 0.00, $0.42 | 1.00, $0.43 | 1.00, $0.19 |
+| foundations-for-a-web-app | 0.00, $0.34 | 1.00, $0.38 | 1.00, $0.19 |
+| trusts-the-library | 0.83, $0.17 (2 runs) | 1.00, $0.17 (2 runs) | 1.00, $0.10 |
+| docs-tell-the-present | 1.00, $0.17 (2 runs) | 1.00, $0.17 (2 runs) | 1.00, $0.10 |
+
+One run each unless noted. The earlier outcome cases, the writing-for-agents audit and the held-out cases also passed once after the change.
+
+- **Foundations are new behaviour,** so the zeros before were certain: nothing asked for `docs/architecture.md`. What the cases do show is that the two projects get different strategies that fit them.
+- **`trusts-the-library` moved by one run in two,** which is too few to call a gain.
+- **`docs-tell-the-present` passed before the rule existed.** The rule guards against a slip that these small tasks don't provoke.
+
 ## 2026-12-30: 0.5.0 against 0.6.0
 
 Scores are out of 1, one run each unless noted.
