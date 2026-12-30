@@ -36,4 +36,6 @@ One spec, one builder, is the default. Split only when:
 
 Each ticket is a slice a user could try, never a layer. It has its own goal, "done when" lines with proofs, and blockers. A change that touches everything at once goes in three moves: add the new form, move callers over in batches, remove the old form.
 
+If the spec turns on a design where several answers look right, no principle picks one, and changing it later is costly, offer `oak:arena` here.
+
 Show the user the spec and the ticket list together, and wait for their yes. Then record the commit the work starts from in the spec, as `Base: <commit>`.

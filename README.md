@@ -41,7 +41,27 @@ Turn on auto-update: `/plugin` → Marketplaces → `oakstack` → Enable auto-u
 | Review | `/oak:review` |
 | Open and land the PR | `/oak:ship` |
 
-At any time: `/oak:diagnose` for bugs, `/oak:guardrails` to turn a repeated mistake into a failing check, `/oak:worktrees` to run several agents at once.
+At any time:
+
+- `/oak:diagnose` for bugs.
+- `/oak:guardrails` to turn a repeated mistake into a failing check.
+- `/oak:arena` to build something three ways and keep the best, when the right design isn't obvious. It costs three to four times a normal build.
+- `/oak:modernize` to decide whether an old PR should be updated, reworked or closed.
+- `/oak:worktrees` to run several agents at once.
+
+## How Oak earns trust
+
+Each kind of mistake should be caught in the highest layer that can catch it. The higher the layer, the cheaper and more reliable the catch.
+
+| Layer | What it does | In Oak |
+|---|---|---|
+| 1. Codebase | Makes the wrong thing hard to write, and the right thing easy to copy | `guardrails`, `build` |
+| 2. Static checks | Types, lint, tests, CI: the same answer every time | `guardrails` |
+| 3. Verification | Runs the app and shows that it does what you meant | `verify` |
+| 4. Prose | Principles and skills, for judgement | `design-principles`, `review` |
+| 5. Your review | Goals, taste, and what can't be undone | The two stops in `/oak:oak` |
+
+When the same comment comes up twice, the rule lives too low, and `guardrails` moves it up.
 
 **Giving agents more room.** Stay close while the goals and principles take shape. Oak logs your choices, and `/oak:design-principles` can replay them to a fresh agent that hasn't seen your answers. Where it chooses as you did, hand that kind of choice over.
 
@@ -64,4 +84,4 @@ Edit `skills/`, then run `scripts/oak check`. Score the change with [the evals](
 
 ## Credits
 
-MIT. Oak grew out of [Matt Pocock's skills](https://github.com/mattpocock/skills) and Lauren Tan's [pstack](https://github.com/cursor/plugins/tree/main/pstack), and still uses many of their ideas. Their licenses are in `licenses/`.
+MIT. Oak grew out of [Matt Pocock's skills](https://github.com/mattpocock/skills) and Lauren Tan's [pstack](https://github.com/cursor/plugins/tree/main/pstack), and still uses many of their ideas. The layers come from Lauren's talk [All Code Is Slop](https://www.youtube.com/watch?v=O_zcc6Xl12g). `modernize` and parts of `ship` come from Theo Browne's [tstack](https://github.com/t3dotgg/tstack). Their licenses are in `licenses/`.

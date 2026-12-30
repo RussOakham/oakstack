@@ -1,6 +1,6 @@
 # Principles
 
-In order: when two conflict, the higher one wins. Drafted from past decisions, and waiting for Russell's corrections.
+In order: when two conflict, the higher one wins. Confirmed by Russell on 2026-12-29.
 
 1. **Proof over confidence.** Agents report success whether or not they have it, so a claim counts when something ran. Example: `oak:build` closes a ticket with evidence from the running app, since a green test suite can miss broken wiring.
 2. **A check over a sentence.** A failing check works every time and a sentence works most of the time. Example: `scripts/oak check` enforces the size limits that would otherwise be advice here.

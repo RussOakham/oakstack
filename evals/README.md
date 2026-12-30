@@ -12,7 +12,11 @@ Two kinds of case, both in the `claude plugin eval` folder layout. Each builds a
 | `outcome/grill-skips-settled-questions` | Grilling uses the principles instead of asking about what they settle |
 | `outcome/research-runs-it` | A performance claim gets measured, and the real limit found |
 | `outcome/review-finds-the-bug` | Review finds and fixes a wiring bug that the tests miss |
-| `outcome/setup-gives-direction` | Setup leaves goals, principles, pointers and a verify skill |
+| `outcome/setup-gives-direction` | Setup leaves goals, principles, pointers and a verify skill. An agent that asks before writing under `.claude/` loses a mark for the verify skill, and that isn't a fault |
+| `outcome/rule-moves-up` | A repeated correction becomes a failing check, and the old cases get fixed |
+| `outcome/arena-picks-one` | Several versions are built and judged, and one clean result is left |
+| `outcome/old-branch-is-obsolete` | An old branch that main has overtaken is reported, not rebased and pushed |
+| `outcome/ship-handles-comments` | A real review comment is fixed, a wrong one declined, and both replies say an agent wrote them |
 
 **Trigger cases** ask whether a skill fires, for failures that happened in real sessions.
 

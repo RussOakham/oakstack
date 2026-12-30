@@ -17,7 +17,7 @@ If "done when" has no proof, write one before any code. When the ticket leaves a
 
 Write the test that shows each behaviour first and see it fail. Test through the public interface, with expected values from the spec rather than recomputed by the code. Work on the ticket's branch, and commit each piece that works.
 
-Make the change look like the code around it. Before each commit, read the diff once as a reviewer and remove what the ticket doesn't need: narrating comments, guards for cases that can't happen, casts that silence the type checker, unused options.
+Make the change look like the code around it, unless that code is a workaround: then fix the cause or say so, rather than copy it. Before each commit, read the diff once as a reviewer and remove what the ticket doesn't need: narrating comments, guards for cases that can't happen, casts that silence the type checker, unused options.
 
 ## Prove
 

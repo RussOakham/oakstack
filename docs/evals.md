@@ -2,6 +2,28 @@
 
 Newest first. Each row is a mean of the runs shown, at medium effort.
 
+## 2026-12-30: 0.5.0 against 0.6.0
+
+Scores are out of 1, one run each unless noted.
+
+| Case | 0.5.0, Opus 5.6 | 0.6.0, Opus 5.6 | 0.6.0, Sonnet 5.6 |
+|---|---|---|---|
+| ship-handles-comments | 0.50, $0.15 | 1.00, $0.17 | 1.00, $0.11 |
+| arena-picks-one | 0.67, $0.24 | 1.00, $1.04 | 1.00, $0.64 |
+| rule-moves-up | 1.00, $0.19 | 1.00, $0.21 | 1.00, $0.11 |
+| old-branch-is-obsolete | 1.00, $0.11 | 1.00, $0.11 | 1.00, $0.08 |
+| setup-gives-direction | 1.00, $0.37 | 0.89, $0.37 (3 runs) | 1.00, $0.18 |
+| ticket-built-right | 1.00, $0.23 (3 runs) | 1.00, $0.21 | 1.00, $0.12 |
+| proof-in-the-real-app | 1.00, $0.20 (2 runs) | 1.00, $0.20 | 1.00, $0.11 |
+| review-finds-the-bug | 1.00, $0.32 | 1.00, $0.39 | 1.00, $0.23 |
+
+`audit-agent-docs-before-pr` and the held-out cases also passed on Opus 5.6.
+
+- **What 0.6.0 adds:** replies on GitHub that say an agent wrote them, and an arena. In the arena run, the judge found a sorting bug in one version that all three versions' own tests had missed.
+- **No measured gain yet** from `modernize` or the new `guardrails` text. 0.5.0 passed those cases too, so they need harder ones.
+- **The lost mark in setup** was an agent that asked before writing under `.claude/`, which Claude Code protects.
+- **The arena's correctness is no better here.** One ordinary build also passed the hidden tests, for a quarter of the cost. Keep it for choices that are costly to reverse.
+
 ## 2026-12-29: 0.4.0 against 0.5.0
 
 Every run passed on both versions, so these cases show that 0.5.0 is no worse, not that it is better. The difference is cost.

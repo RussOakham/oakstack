@@ -22,6 +22,6 @@ Then, in this thread:
 
 That is the whole review. A second round needs the user's go-ahead.
 
-If a finding is of a kind you've seen before, or a tool could have caught it, use `oak:guardrails`.
+For each finding, name the highest layer in `oak:guardrails` that could have caught it. If that is a design change or a static check, add it there when it's small, and list it otherwise. Good reviews leave less for the next one to find.
 
 Add `Reviewed: <HEAD commit>` beside `Base:` in the spec. Report what was fixed, what is left for the user, and what wasn't checked. Next is `oak:ship`.
