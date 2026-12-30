@@ -8,13 +8,13 @@ disable-model-invocation: true
 
 Argument: what the user wants (an idea, a ticket, `continue`), or nothing.
 
-Every phase serves two files in the repo: `docs/goals.md` says what success is, and `docs/principles.md` says how to choose. Read both first, then follow the `coordinator` skill.
+Every phase serves three files in the repo: `docs/goals.md` says what success is, `docs/principles.md` how to choose, and `docs/architecture.md` where things go and how they are tested. Read them first, then follow the `coordinator` skill.
 
 ## The flow
 
 | Phase | Skill | Leaves behind |
 |---|---|---|
-| Set up | `oak:setup` | Goals, principles, a `verify` skill, guardrails |
+| Set up | `oak:setup` | Goals, principles, architecture, a `verify` skill, guardrails |
 | Align | `oak:grill` | Decisions in `docs/decisions.md` |
 | Research, when a choice hangs on a fact | `oak:empirical-research` | A measured answer |
 | Scope | `oak:scope` | A spec, and tickets when one session can't hold it |
@@ -34,4 +34,6 @@ Everything a later phase needs is on disk, so a thread can end after any phase. 
 
 - Something is broken: `oak:diagnose`.
 - The same mistake twice: `oak:guardrails`.
+- Several designs look right: `oak:arena`.
+- An old PR or thread: `oak:modernize`.
 - Several agents at once: `oak:worktrees`.

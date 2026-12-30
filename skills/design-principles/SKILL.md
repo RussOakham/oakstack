@@ -1,11 +1,15 @@
 ---
 name: design-principles
-description: Writes, applies and tests docs/principles.md, the ranked rules a project uses to choose between options. Use when a repo has no docs/principles.md, when options conflict, when the user overrules a choice or explains a preference, or to test whether agents can decide alone.
+description: Settles how a project chooses, early: its ranked principles in docs/principles.md, and its architecture, data boundaries and testing strategy in docs/architecture.md. Use when a repo lacks either file, when options conflict, when the user overrules a choice or explains a preference, or to test whether agents can decide alone.
 ---
 
 # Design principles
 
 A principle settles a real choice the way the user would. "Write clean code" settles nothing. "Old data beats no data" settles a caching argument.
+
+## Foundations
+
+Structure, data boundaries and testing strategy come first, because everything else is built on them. When `docs/architecture.md` is missing, or a change would break what it says, follow [foundations.md](foundations.md).
 
 ## Write
 
@@ -39,7 +43,7 @@ Log each choice the user makes in `docs/decisions.md`, newest last:
 
 `<date> | <question> | <options> | <choice> | <why> | <principle, or "new">`
 
-When three entries share a reason that isn't written down, propose the principle.
+Link anything that needs more than a row, such as a spec or a research note. When three entries share a reason that isn't written down, propose the principle.
 
 ## Test
 

@@ -27,7 +27,7 @@ cmd_release() {  # bump plugin version and commit; pushing is up to you
     if(i===undefined) process.exit(2); v[i]++; for(let k=i+1;k<3;k++) v[k]=0;
     j.version=v.join('.'); fs.writeFileSync(f, JSON.stringify(j,null,2)+'\n'); console.log(j.version);
   ")" || die "usage: oak release [patch|minor|major]"
-  git -C "$ROOT" add -A -- .claude-plugin skills docs evals scripts README.md AGENTS.md
+  git -C "$ROOT" add -A -- .claude-plugin skills docs evals scripts README.md CHANGELOG.md AGENTS.md
   git -C "$ROOT" commit -m "release: oak v$new"
   echo "Committed v$new. Push to main to ship; devices pick it up on their next interactive session."
 }

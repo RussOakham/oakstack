@@ -104,7 +104,7 @@ function runOnce(dir, meta, prompt) {
       const toolUses = (sub) => events.filter((e) => e.type === 'assistant' && Boolean(e.parent_tool_use_id) === sub)
         .flatMap((e) => e.message.content.filter((c) => c.type === 'tool_use').map(({ name, input }) => ({ name, input })));
       resolve({ cwd, calls: toolUses(false), subagentCalls: toolUses(true), last: result?.result ?? '',
-        apiError: result?.subtype === 'success' && result.is_error, cost: result?.total_cost_usd ?? 0,
+        apiError: (result?.subtype === 'success' && result.is_error) || !events.some((e) => e.type === 'assistant'), cost: result?.total_cost_usd ?? 0,
         seconds: (Date.now() - started) / 1000,
         error: result?.subtype === 'success' && !result.is_error ? undefined : (result?.subtype ?? 'no result') });
     });
@@ -121,7 +121,7 @@ async function worker() {
     const run = await runOnce(dir, meta, body);
     // A usage limit or API failure says nothing about the skills: stop, don't score it.
     if (run.apiError) {
-      console.log(`${path.relative(HERE, dir)}  VOID  ${run.last}`);
+      console.log(`${path.relative(HERE, dir)}  VOID  ${run.last || 'the model never answered'}`);
       jobs.length = 0;
       process.exitCode = 1;
       break;

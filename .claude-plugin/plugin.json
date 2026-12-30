@@ -1,6 +1,6 @@
 {
   "name": "oak",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Oak Stack: a small software delivery lifecycle for Claude Code. Agents work from a project's goals and principles, check ideas by running them, and prove each change in the real app.",
   "author": {
     "name": "Russell Oakham"
