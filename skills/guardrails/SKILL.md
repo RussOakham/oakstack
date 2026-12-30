@@ -38,4 +38,8 @@ Recommend the one or two changes that would have caught recent mistakes, highest
 
 ## Retro
 
-Read the session or PRs the user names. For each correction, failure or long search, name the layer that caught it and the highest one that could have. Move it there. Remove rules and checks that no longer earn their place.
+Read the sessions or PRs the user names. For a wider retro, read this repo's past sessions (`~/.claude/projects/<path with dashes>/*.jsonl`) and count: a failure in two or more sessions is a pattern, and one alone usually isn't. For each correction, failure or long search, name the layer that caught it and the highest one that could have. Move it there.
+
+When the cause is a skill or an instruction, rebuild the failure as a small made-up task first. If it no longer fails, leave the wording alone.
+
+Remove rules and checks that no longer earn their place.

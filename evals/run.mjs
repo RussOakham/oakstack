@@ -55,6 +55,9 @@ function findCases(dir) {
 const hits = (calls, { tool, input_match = '' }) =>
   calls.flatMap((c, i) => (c.name === tool && new RegExp(input_match).test(JSON.stringify(c.input)) ? [i] : []));
 
+// `! command` in the middle of a bash script never fails it, so graders use `refute`.
+const REFUTE = 'refute() { if "$@"; then echo "should have failed: $*" >&2; return 1; fi; }\n';
+
 const GRADERS = {
   tool_used: (g, run) => {
     const n = hits(run.calls, g).length;
@@ -72,7 +75,7 @@ const GRADERS = {
     return new RegExp(g.pattern, g.flags ?? '').test(text) === (g.match !== 'not_contains');
   },
   command: (g, run, script) =>
-    spawnSync('bash', ['-euo', 'pipefail', '-c', script], { cwd: run.cwd, timeout: 60_000 }).status === 0,
+    spawnSync('bash', ['-euo', 'pipefail', '-c', REFUTE + script], { cwd: run.cwd, timeout: 60_000 }).status === 0,
 };
 
 // The child must not inherit this session's settings, ids or effort.
@@ -80,6 +83,8 @@ const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^CL
 
 function runOnce(dir, meta, prompt) {
   const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'oak-eval-'));
+  // Runs go side by side, so each needs its own temp folder or they overwrite each other's files.
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'oak-eval-tmp-'));
   const scaffold = path.join(dir, 'scaffold.sh');
   if (fs.existsSync(scaffold)) {
     const made = spawnSync('bash', [scaffold], { cwd, encoding: 'utf8' });
@@ -93,12 +98,13 @@ function runOnce(dir, meta, prompt) {
     '--allowedTools', ...meta.allowed_tools];
   const started = Date.now();
   return new Promise((resolve) => {
-    const child = spawn('claude', args, { cwd, env, stdio: ['ignore', 'pipe', 'inherit'] });
+    const child = spawn('claude', args, { cwd, env: { ...env, TMPDIR: tmp, CLAUDE_CODE_TMPDIR: tmp }, stdio: ['ignore', 'pipe', 'inherit'] });
     const timer = setTimeout(() => child.kill(), (meta.timeout_seconds ?? 300) * 1000);
     let out = '';
     child.stdout.on('data', (d) => { out += d; });
     child.on('close', () => {
       clearTimeout(timer);
+      fs.rmSync(tmp, { recursive: true, force: true });
       const events = out.split('\n').filter((l) => l.startsWith('{')).map((l) => JSON.parse(l));
       const result = events.findLast((e) => e.type === 'result');
       const toolUses = (sub) => events.filter((e) => e.type === 'assistant' && Boolean(e.parent_tool_use_id) === sub)

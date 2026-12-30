@@ -19,3 +19,4 @@ Choices Russell made, newest last. `oak:design-principles` says how these are us
 | 2026-12-30 | When are architecture, data boundaries and testing strategy settled? | As they come up, at principle creation | At principle creation, from two or three common options | They should be thought about very early, without being tied to one pattern | 6 |
 | 2026-12-30 | Do tests cover what a library does? | Yes, no | No, trust the library | Tests that only show Zod works are a waste | 5 |
 | 2026-12-30 | May docs and comments mention old versions of the code? | Yes, only in logs | Only in logs, such as changelogs and status files | Docs should tell the truth of the code as it stands | new |
+| 2026-12-30 | What should Oak keep from Theo's codebase prompts? | A skill for each, one audit skill, nothing | One audit skill with a focus, and retros that read past sessions | not recorded | 4 |

@@ -46,6 +46,7 @@ At any time:
 
 - `/oak:diagnose` for bugs.
 - `/oak:guardrails` to turn a repeated mistake into a failing check.
+- `/oak:audit slop|speed|cost|agents` to sweep a whole codebase, then land the wins you pick as small PRs.
 - `/oak:arena` to build something three ways and keep the best, when the right design isn't obvious. It costs three to four times a normal build.
 - `/oak:modernize` to decide whether an old PR should be updated, reworked or closed.
 - `/oak:worktrees` to run several agents at once.
@@ -100,4 +101,4 @@ Edit `skills/`, then run `scripts/oak check`. Score the change with [the evals](
 
 ## Credits
 
-MIT. Oak grew out of [Matt Pocock's skills](https://github.com/mattpocock/skills) and Lauren Tan's [pstack](https://github.com/cursor/plugins/tree/main/pstack), and still uses many of their ideas. The layers come from Lauren's talk [All Code Is Slop](https://www.youtube.com/watch?v=O_zcc6Xl12g). `modernize` and parts of `ship` come from Theo Browne's [tstack](https://github.com/t3dotgg/tstack). Their licenses are in `licenses/`.
+MIT. Oak grew out of [Matt Pocock's skills](https://github.com/mattpocock/skills) and Lauren Tan's [pstack](https://github.com/cursor/plugins/tree/main/pstack), and still uses many of their ideas. The layers come from Lauren's talk [All Code Is Slop](https://www.youtube.com/watch?v=O_zcc6Xl12g). `modernize` and parts of `ship` come from Theo Browne's [tstack](https://github.com/t3dotgg/tstack), and `audit` from the codebase prompts Theo has posted. Their licenses are in `licenses/`.

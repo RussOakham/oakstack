@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.7.0
+
+- New: `audit` sweeps a whole repo for slop, slow paths, running costs or time agents waste. It tries to disprove each finding, reports, and waits for your pick before changing anything.
+- `guardrails` retros can read a repo's past sessions, and rebuild a recurring failure as a small task before rewording a skill.
+- Moving a repo from 0.4 keeps `triage-labels.md` and `domain.md` when something else there still uses them.
+- `scripts/oak check` limits the words that load in every session, in place of the total across all skills.
+- Eval graders use `refute` for a command that must fail. The `!` they used before could never fail in the middle of a script.
+- Each eval run has its own temp folder.
+
 ## 0.6.0
 
 - `design-principles` settles architecture, data boundaries and testing strategy early, in `docs/architecture.md`. `grill`, `scope`, `build` and `review` use it.

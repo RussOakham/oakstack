@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const ROOT = path.dirname(import.meta.dirname);
-const LIMITS = { skill: 900, allSkills: 7000, description: 60 };
+const LIMITS = { skill: 900, description: 60, allDescriptions: 800 };
 const GRADERS = ['tool_used', 'tool_order', 'regex', 'command'];
 
 const problems = [];
@@ -15,6 +15,7 @@ const walk = (dir) => fs.readdirSync(path.join(ROOT, dir), { recursive: true }).
 
 const skills = fs.readdirSync(path.join(ROOT, 'skills'));
 let total = 0;
+let loaded = 0;
 for (const name of skills) {
   const file = `skills/${name}/SKILL.md`;
   const [, head, body] = read(file).match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/) ?? [];
@@ -25,8 +26,9 @@ for (const name of skills) {
   if (words(description) > LIMITS.description) problems.push(`${file}: description is ${words(description)} words, over ${LIMITS.description}. It loads in every session.`);
   if (words(body) > LIMITS.skill) problems.push(`${file}: ${words(body)} words, over ${LIMITS.skill}. Cut it, or move what only some uses need into a file beside it.`);
   total += words(body);
+  if (!/^disable-model-invocation: true$/m.test(head)) loaded += words(description);
 }
-if (total > LIMITS.allSkills) problems.push(`skills: ${total} words in all, over ${LIMITS.allSkills}. Cut something before adding.`);
+if (loaded > LIMITS.allDescriptions) problems.push(`skills: descriptions are ${loaded} words in all, over ${LIMITS.allDescriptions}. They load in every session, so cut or merge a skill before adding one.`);
 
 const docs = [...walk('skills'), ...walk('docs'), 'README.md', 'CHANGELOG.md', 'AGENTS.md', 'evals/README.md'].filter((f) => f.endsWith('.md'));
 for (const file of docs) {
@@ -41,6 +43,7 @@ for (const file of docs) {
 }
 
 for (const file of walk('evals').filter((f) => /graders\/[^/]+\.md$/.test(f))) {
+  if (/^\s*!/m.test(read(file))) problems.push(`${file}: a line that starts with "!" never fails a bash script. Use "refute <command>".`);
   const type = read(file).match(/^type: (.*)$/m)?.[1];
   if (!GRADERS.includes(type)) problems.push(`${file}: grader type "${type}" is not one that evals/run.mjs can score`);
 }
@@ -49,4 +52,4 @@ if (problems.length) {
   console.error(problems.join('\n'));
   process.exit(1);
 }
-console.log(`${skills.length} skills, ${total} of ${LIMITS.allSkills} words`);
+console.log(`${skills.length} skills, ${total} words, descriptions ${loaded} of ${LIMITS.allDescriptions} words`);

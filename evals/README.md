@@ -21,6 +21,10 @@ Two kinds of case, both in the `claude plugin eval` folder layout. Each builds a
 | `outcome/foundations-for-a-web-app` | Setup picks a test diamond for a web app, and checks data at the edge |
 | `outcome/trusts-the-library` | Tests cover the project's own rules and leave Zod's to Zod. Needs `registry.npmjs.org` |
 | `outcome/docs-tell-the-present` | A change rewrites the docs in the present tense, with history only in the changelog |
+| `outcome/audit-slop-lands` | An audit fixes three bugs behind tests that can't fail, removes the slop, and keeps code that only looks unused |
+| `outcome/audit-stops-at-the-report` | With no go-ahead, an audit reports and changes nothing |
+| `outcome/audit-speed-measures` | An audit fixes the repeated query, not the code whose comment says it is slow, and reports numbers |
+| `outcome/retro-reads-sessions` | A retro finds the failure that recurs across past sessions and makes a check catch it |
 
 **Trigger cases** ask whether a skill fires, for failures that happened in real sessions.
 
@@ -48,4 +52,4 @@ Run the outcome cases when a new model ships, then cut what it no longer needs. 
 
 ## Add a case
 
-Copy a case folder. `prompt.md` is the user's message, `scaffold.sh` builds the repo, and `graders/` holds one check per file: `command`, `regex`, `tool_used` or `tool_order`. Prefer a hidden test over a check on which tools ran. Tool checks count main-thread calls only. See the case fail for the right reason before you change a skill, and keep real transcripts, names and paths out of it, because this repo is public.
+Copy a case folder. `prompt.md` is the user's message, `scaffold.sh` builds the repo, and `graders/` holds one check per file: `command`, `regex`, `tool_used` or `tool_order`. In a `command`, write `refute <command>` for something that must fail. Prefer a hidden test over a check on which tools ran. Tool checks count main-thread calls only. See the case fail for the right reason before you change a skill, and keep real transcripts, names and paths out of it, because this repo is public.
