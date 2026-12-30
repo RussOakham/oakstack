@@ -34,6 +34,7 @@ Everything a later phase needs is on disk, so a thread can end after any phase. 
 
 - Something is broken: `oak:diagnose`.
 - The same mistake twice: `oak:guardrails`.
+- The whole codebase needs a clean-up or a speed-up: `oak:audit`.
 - Several designs look right: `oak:arena`.
 - An old PR or thread: `oak:modernize`.
 - Several agents at once: `oak:worktrees`.

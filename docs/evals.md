@@ -2,6 +2,23 @@
 
 Newest first. Each row is a mean of the runs shown, at medium effort.
 
+## 2026-12-30: 0.6.0 against 0.7.0
+
+| Case | 0.6.0, Opus 5.6 | 0.7.0, Opus 5.6 | 0.6.0, Sonnet 5.6 | 0.7.0, Sonnet 5.6 |
+|---|---|---|---|---|
+| audit-slop-lands (3 runs) | 1.00, $0.28 | 1.00, $0.29 | 1.00, $0.17 | 1.00, $0.20 |
+| audit-speed-measures | 1.00, $0.20 (2 runs) | 1.00, $0.23 (2 runs) | not run | 1.00, $0.12 |
+| audit-stops-at-the-report | 1.00, $0.15 (2 runs) | 1.00, $0.16 (2 runs) | not run | 1.00, $0.09 (3 runs) |
+| retro-reads-sessions | 1.00, $0.21 (3 runs) | 1.00, $0.22 (2 runs) | not run | 1.00, $0.12 |
+
+One run each unless noted. `ticket-built-right`, `ship-handles-comments` and `docs-tell-the-present` passed once on both models with 0.7.0. `setup-gives-direction` and the held-out cases passed once on Sonnet. `rule-moves-up` passed three times on Opus.
+
+- **No measured gain from `audit`.** Both models get the same results on a small repo when simply asked for an audit. What the skill adds is the stop before changes, the limits and where past sessions live. Whether it helps on a large repo is untested.
+- **A draft of the skill made Sonnet worse,** 0.71 against 1.00 over three runs each. It said payments always wait for their own yes, so Sonnet held back fixes the user had already approved. A go-ahead now covers code that breaks a written rule.
+- **The slop case was unfair at first.** Its graders used code that nothing called, so a run that deleted that code lost marks for a sound decision. The app now calls it. The 0.71 above comes from the earlier version, where the held fixes were the only marks lost.
+- **Some older scores rested on graders that couldn't fail.** Five graders used `!` in the middle of a script, where bash ignores it, including two in `rule-moves-up`. They now use `refute`, and all five passed again.
+- **Runs side by side shared a temp folder** and overwrote each other's files. Each run now has its own.
+
 ## 2026-12-30: 0.6.0 before and after foundations
 
 | Case | Before, Opus 5.6 | After, Opus 5.6 | After, Sonnet 5.6 |
