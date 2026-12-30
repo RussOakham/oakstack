@@ -1,40 +1,36 @@
 ---
 name: coordinator
-description: Coordinator pattern and Oak's cost policy. The main thread asks and decides; subagents explore, run and edit. Use in every Oak flow, and before spawning a subagent.
+description: When to delegate, which models and effort to use, and what agents may decide alone. Use in every Oak flow and before spawning a subagent.
 ---
 
 # Coordinator
 
-The main thread is the **coordinator**: one long-running conversation with the user. Keep its context for decisions, not raw material.
+The main thread owns the goal, the decisions and the conversation. It does the work itself unless a subagent does it better.
 
-## Who does what
+## Delegate when
 
-- **Coordinator:** every question to the user, every decision (scope, approvals, which findings to act on), and the plan.
-- **Workers (subagents):** exploration, test and build runs, writing specs, tickets and docs once the decisions are made, building tickets, and each review axis. A worker that hits a decision returns the question.
+- **The reading is bulky and the answer is short:** wide searches, long logs, many pages.
+- **Fresh eyes matter:** review, or testing the principles.
+- **Pieces are independent** and can run at the same time.
+- **This thread is long** and the next piece stands alone, such as the next ticket.
 
-Grilling, triage and wayfinder run in the coordinator, because their output is the decisions. Write each decision to disk as it lands (glossary, ADRs, spec, tickets), so a thread can end at a phase boundary from `../oak/SKILL.md` without losing anything. A side question unrelated to the task goes to a separate session through `/handoff`.
+Otherwise do it here. A handover costs a second reading of the same code.
 
-Point each worker at files by absolute path, including any skill it follows, and ask for a summary back, with logs left on disk. Read-only work uses `subagent_type: "Explore"`. Check a worker's claim against the diff or test output before building on it.
+Brief a worker with the goal and why it matters, where to look (absolute paths), what done looks like and how to prove it, and the limits. Leave the method to it. Ask for a short report with evidence, and check that evidence before relying on it. If the session has a git MCP server, name its commit tool, because it can sign where a sandboxed shell can't.
 
-When this session has a git MCP server, name its commit tool in the brief of every worker that commits, and have the worker call it with the absolute path of its checkout. It can sign where a sandboxed shell can't. Otherwise the worker uses `git commit`.
+## Decide or ask
 
-## Context budget
+Decide when it can be undone and a principle settles it, or `docs/principles.md` lists it under **Agents may decide**. Say what you chose and why.
 
-Every turn re-reads the whole context, so a long thread costs more per turn, and after a usage-limit pause the cold cache re-sends all of it at full price.
+Ask when it can't be undone, spends money, reaches people outside the project, changes a goal, or no principle covers it. While you wait, carry on with whatever doesn't depend on the answer.
 
-- Keep tool output small. Run `git diff --stat` before any diff, read files by line range, and `cat` one file at a time. Send long command output to a file under `$TMPDIR` and read the lines you need.
-- Read another thread or transcript through its summary or a few recent messages, never in full.
-- Past ~150k tokens, finish the current phase, write its decisions to disk, and start the next phase in a fresh thread.
+## Cost
 
-## Cost policy
+- Subagents run at `effort: "medium"`. Use `low` for routine work, and `high` only to retry something that failed its check at `medium`.
+- `opus` for design, building, debugging and review. `sonnet` for small, local edits and searches.
+- Fable and efforts above `high` stay out unless the user asks for them by name.
+- Keep output small: `git diff --stat` before a diff, line ranges rather than whole files, long logs to a file.
 
-This section is Oak's single source for models and reasoning levels. It overrides the defaults in any skill Oak ships, including pstack's xhigh ladders and Fable seats. `~/.claude/rules/pstack-models.md`, written by `oak:setup`, applies it to pstack's roles.
+## Writing to the user
 
-- Every subagent runs at `effort: "medium"`, and routine work may go lower.
-- `high` is the ceiling. Use it only to retry a brief whose `medium` run failed its check, and say so.
-- `sonnet` for small, local edits and doc writing. `opus` for design, hard bugs and adversarial review.
-- Fable stays out of every role, panel seat and retry.
-
-## Talking to the user
-
-Write every message to the user, PR description and commit message by the unslop rules: read `../unslop/SKILL.md` once per session. Open a summary or report with the outcome.
+Open with the outcome. Use plain words, short sentences and real numbers. Say what is proven and what isn't.

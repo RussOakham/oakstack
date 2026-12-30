@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Oak Stack CLI.
-#   Authoring machine (in a clone):  oak build | bump | check | release [patch|minor|major]
+#   Authoring machine (in a clone):  oak check | release [patch|minor|major]
 #   Any device:                      oak update | doctor
 # On a device without a clone, run it from Claude Code's marketplace copy:
 #   ~/.claude/plugins/marketplaces/oakstack/scripts/oak update
@@ -9,28 +9,12 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 MP="oakstack"
 PLUGIN="oak@$MP"
-GENERATED=(skills agents docs/harness docs/guide licenses)
-
 die() { echo "oak: $*" >&2; exit 1; }
 version() { node -p "require('$1').version"; }
 
-cmd_build() { node "$ROOT/scripts/build.mjs"; }
-
-cmd_check() {  # builds, then checks generated output matches sources and validates (CI runs this)
-  cmd_build
-  local untracked
-  git -C "$ROOT" diff --exit-code --stat -- "${GENERATED[@]}" \
-    || die "generated files are stale: run 'oak build' and commit"
-  untracked="$(git -C "$ROOT" ls-files --others --exclude-standard -- "${GENERATED[@]}")"
-  [ -z "$untracked" ] || die "generated files are not in git, add and commit them:"$'\n'"$untracked"
+cmd_check() {  # what CI runs
+  node "$ROOT/scripts/check.mjs"
   if command -v claude >/dev/null; then claude plugin validate "$ROOT"; fi
-}
-
-cmd_bump() {  # move upstream submodules to their latest, then rebuild
-  git -C "$ROOT" submodule update --init --remote --depth 1 vendor/mattpocock-skills vendor/cursor-plugins
-  cmd_build
-  git -C "$ROOT" --no-pager diff --stat -- vendor "${GENERATED[@]}"
-  echo "Review the diff, then: oak release minor"
 }
 
 cmd_release() {  # bump plugin version and commit; pushing is up to you
@@ -43,7 +27,7 @@ cmd_release() {  # bump plugin version and commit; pushing is up to you
     if(i===undefined) process.exit(2); v[i]++; for(let k=i+1;k<3;k++) v[k]=0;
     j.version=v.join('.'); fs.writeFileSync(f, JSON.stringify(j,null,2)+'\n'); console.log(j.version);
   ")" || die "usage: oak release [patch|minor|major]"
-  git -C "$ROOT" add -A -- .claude-plugin vendor src oak.config.mjs scripts "${GENERATED[@]}"
+  git -C "$ROOT" add -A -- .claude-plugin skills docs evals scripts README.md AGENTS.md
   git -C "$ROOT" commit -m "release: oak v$new"
   echo "Committed v$new. Push to main to ship; devices pick it up on their next interactive session."
 }
@@ -70,7 +54,7 @@ cmd_doctor() {  # installed version vs latest published
 }
 
 case "${1:-}" in
-  build|check|bump|update|doctor) "cmd_$1" ;;
+  check|update|doctor) "cmd_$1" ;;
   release) cmd_release "${2:-patch}" ;;
   *) sed -n '2,6p' "$0"; exit 2 ;;
 esac

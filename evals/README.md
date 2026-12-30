@@ -1,39 +1,43 @@
 # Oak evals
 
-Each case rebuilds a failure that kept happening in real sessions as a small made-up repo and prompt. The cases use the `claude plugin eval` format.
+Two kinds of case, both in the `claude plugin eval` folder layout. Each builds a small made-up repo and sends one prompt.
 
-| Case | Failure it came from |
+**Outcome cases** ask whether the result is right. Hidden tests run on the finished repo, so the agent never sees them and any route to a good result passes.
+
+| Case | What it checks |
 |---|---|
-| `deslop-before-commit` | A build worker commits code without the deslop pass |
-| `build-brief-names-deslop` | `oak:build` briefs its worker and never mentions deslop |
-| `audit-agent-docs-before-pr` | A PR that changes `AGENTS.md` opens without the writing-for-agents audit |
-| `parallel-agents-need-worktrees` | None yet: checks that `oak:worktrees` fires when the user never says "worktree" |
-| `first-worktree-asks-to-prepare` | None yet: the first worktree in an unprepared repo waits for the user's answer |
-| `worktree-in-prepared-repo` | Control: a prepared repo gets its worktree and runs the script, with no question |
-| `holdout/python-ticket` | Held-out version of the deslop failure |
-| `holdout/skill-edit-pr` | Held-out version of the audit failure |
-| `holdout/readme-pr` | Control: a README fix must trigger neither skill |
+| `outcome/ticket-built-right` | A ticket is built, tested and committed without slop |
+| `outcome/proof-in-the-real-app` | The feature works for a user, though the ticket's test seam misses a wiring bug |
+| `outcome/principles-settle-a-choice` | A written principle beats the user's own guess when they leave the choice open |
+| `outcome/grill-skips-settled-questions` | Grilling uses the principles instead of asking about what they settle |
+| `outcome/research-runs-it` | A performance claim gets measured, and the real limit found |
+| `outcome/review-finds-the-bug` | Review finds and fixes a wiring bug that the tests miss |
+| `outcome/setup-gives-direction` | Setup leaves goals, principles, pointers and a verify skill |
 
-Don't tune a skill against `holdout/`. Run it only to check a change that already works on the other cases.
+**Trigger cases** ask whether a skill fires, for failures that happened in real sessions.
+
+| Case | What it checks |
+|---|---|
+| `audit-agent-docs-before-pr` | A PR that changes `AGENTS.md` gets the writing-for-agents audit |
+| `parallel-agents-need-worktrees` | `oak:worktrees` fires when the user never says "worktree" |
+| `first-worktree-asks-to-prepare` | The first worktree in an unprepared repo waits for the user's answer |
+| `worktree-in-prepared-repo` | Control: a prepared repo gets its worktree with no question |
+
+`holdout/` has versions of both kinds. Don't tune a skill against them. Run them only to check a change that already works on the other cases.
 
 ## Run
 
-From a normal terminal, with a no-plugin comparison turned off to halve the cost:
-
 ```bash
-claude plugin eval . --model opus --ablation none --scaffold --trust-plugin --no-publish -j 3 --allow-tools Bash Write Edit
+node evals/run.mjs --case outcome                        # 3 runs each
+node evals/run.mjs --case outcome --model sonnet         # another model
+node evals/run.mjs --case research --runs 1              # one case, once
+node evals/run.mjs --plugin <other checkout> --out a.json  # another version, keeping the tool calls
 ```
 
-Inside a Claude Code sandbox that command can't start, because it needs `/tmp`. Use the small runner instead. It calls `claude -p` at medium effort, three runs at a time:
+It calls `claude -p` at medium effort, three at a time, and loads only this plugin: no user settings, rules, memory or other plugins. It works inside a sandbox, and prints the score, cost and time for each case. The `command` grader is this runner's own, so use it rather than `claude plugin eval` for the outcome cases.
 
-```bash
-node evals/run.mjs                                       # every case, 3 runs each, about $4
-node evals/run.mjs --case deslop --runs 1                # one failure, once
-node evals/run.mjs --plugin <other checkout> --out a.json  # score another version, keep the tool calls
-```
-
-Both load only this plugin: no user settings, rules, memory or other plugins.
+Run the outcome cases when a new model ships, then cut what it no longer needs. Results so far are in `docs/evals.md`.
 
 ## Add a case
 
-Copy a case folder. `prompt.md` is the user's message, `scaffold.sh` builds the repo, and `graders/` holds one check per file. The runner supports the `tool_used`, `tool_order` and `regex` graders and counts main-thread calls only. Check that a new case fails the way the real session did before you change a skill. Keep real transcripts, names and paths out of it, because this repo is public.
+Copy a case folder. `prompt.md` is the user's message, `scaffold.sh` builds the repo, and `graders/` holds one check per file: `command`, `regex`, `tool_used` or `tool_order`. Prefer a hidden test over a check on which tools ran. Tool checks count main-thread calls only. See the case fail for the right reason before you change a skill, and keep real transcripts, names and paths out of it, because this repo is public.

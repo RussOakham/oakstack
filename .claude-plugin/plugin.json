@@ -1,7 +1,7 @@
 {
   "name": "oak",
-  "version": "0.4.0",
-  "description": "Oak Stack: a personal software delivery lifecycle. Matt Pocock's skills for wayfinding, alignment and scoping; pstack (poteto-mode) for build, verify and review; tied together with a coordinator pattern.",
+  "version": "0.5.0",
+  "description": "Oak Stack: a small software delivery lifecycle for Claude Code. Agents work from a project's goals and principles, check ideas by running them, and prove each change in the real app.",
   "author": {
     "name": "Russell Oakham"
   },
@@ -11,10 +11,9 @@
     "sdlc",
     "workflow",
     "skills",
-    "pstack",
-    "poteto-mode",
-    "tdd",
-    "code-review",
-    "grilling"
+    "design-principles",
+    "project-goals",
+    "verification",
+    "code-review"
   ]
 }

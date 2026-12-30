@@ -2,7 +2,9 @@
 // Runs the cases in this folder with `claude -p`, for use inside a sandbox that
 // blocks /tmp, where `claude plugin eval` can't start. Reads the same files:
 // prompt.md, case.yaml (scaffold_script only) and graders/*.md of type
-// tool_used, tool_order and regex. Counts main-thread tool calls only.
+// tool_used, tool_order, regex and command. Counts main-thread tool calls only.
+// A command grader's body is a bash script run in the finished repo; the agent
+// never sees it.
 //
 //   node evals/run.mjs [--case substr,substr] [--runs n] [--model m] [--plugin dir] [--out file]
 import { spawn, spawnSync } from 'node:child_process';
@@ -33,6 +35,7 @@ function parse(file) {
 }
 
 function value(raw) {
+  if (raw.startsWith('"')) return JSON.parse(raw);
   if (/^'.*'$/.test(raw)) return raw.slice(1, -1).replaceAll("''", "'");
   if (/^\d+$/.test(raw)) return Number(raw);
   if (raw.startsWith('[')) return raw.slice(1, -1).split(',').map((s) => s.trim());
@@ -68,6 +71,8 @@ const GRADERS = {
     const text = file ? fs.readFileSync(path.join(run.cwd, file), 'utf8') : run.last;
     return new RegExp(g.pattern, g.flags ?? '').test(text) === (g.match !== 'not_contains');
   },
+  command: (g, run, script) =>
+    spawnSync('bash', ['-euo', 'pipefail', '-c', script], { cwd: run.cwd, timeout: 60_000 }).status === 0,
 };
 
 // The child must not inherit this session's settings, ids or effort.
@@ -86,6 +91,7 @@ function runOnce(dir, meta, prompt) {
     '--plugin-dir', plugin, '--setting-sources', '', '--strict-mcp-config', '--no-session-persistence',
     '--settings', JSON.stringify(settings), '--output-format', 'stream-json', '--verbose',
     '--allowedTools', ...meta.allowed_tools];
+  const started = Date.now();
   return new Promise((resolve) => {
     const child = spawn('claude', args, { cwd, env, stdio: ['ignore', 'pipe', 'inherit'] });
     const timer = setTimeout(() => child.kill(), (meta.timeout_seconds ?? 300) * 1000);
@@ -99,6 +105,7 @@ function runOnce(dir, meta, prompt) {
         .flatMap((e) => e.message.content.filter((c) => c.type === 'tool_use').map(({ name, input }) => ({ name, input })));
       resolve({ cwd, calls: toolUses(false), subagentCalls: toolUses(true), last: result?.result ?? '',
         apiError: result?.subtype === 'success' && result.is_error, cost: result?.total_cost_usd ?? 0,
+        seconds: (Date.now() - started) / 1000,
         error: result?.subtype === 'success' && !result.is_error ? undefined : (result?.subtype ?? 'no result') });
     });
   });
@@ -121,13 +128,13 @@ async function worker() {
     }
     const grades = {};
     for (const f of fs.readdirSync(path.join(dir, 'graders'))) {
-      const { meta: g } = parse(path.join(dir, 'graders', f));
-      grades[f.replace(/\.md$/, '')] = !run.error && GRADERS[g.type](g, run);
+      const { meta: g, body: script } = parse(path.join(dir, 'graders', f));
+      grades[f.replace(/\.md$/, '')] = !run.error && GRADERS[g.type](g, run, script);
     }
     const marks = Object.values(grades);
     const score = marks.filter(Boolean).length / marks.length;
     const name = path.relative(HERE, dir);
-    report[name].push({ score, grades, error: run.error, cost: run.cost, last: run.last,
+    report[name].push({ score, grades, error: run.error, cost: run.cost, seconds: run.seconds, last: run.last,
       calls: run.calls, subagentCalls: run.subagentCalls });
     console.log(`${name}  ${score.toFixed(2)}  ${JSON.stringify(grades)}${run.error ? `  ERROR ${run.error}` : ''}`);
     fs.rmSync(run.cwd, { recursive: true, force: true });
@@ -135,9 +142,12 @@ async function worker() {
 }
 await Promise.all(Array.from({ length: PARALLEL }, worker));
 
-console.log('\nmean  case');
+console.log('\nmean   cost   time  case');
 for (const [name, rs] of Object.entries(report)) {
-  console.log(`${rs.length ? (rs.reduce((s, r) => s + r.score, 0) / rs.length).toFixed(2) : 'void'}  ${name} (${rs.length} runs)`);
+  const mean = (key) => rs.reduce((sum, run) => sum + run[key], 0) / rs.length;
+  console.log(rs.length
+    ? `${mean('score').toFixed(2)}  $${mean('cost').toFixed(2)}  ${mean('seconds').toFixed(0).padStart(4)}s  ${name} (${rs.length} runs)`
+    : `void                 ${name}`);
 }
 console.log(`cost $${Object.values(report).flat().reduce((s, r) => s + r.cost, 0).toFixed(2)}`);
 if (opt('out')) fs.writeFileSync(opt('out'), JSON.stringify(report, null, 1));
