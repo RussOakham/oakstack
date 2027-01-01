@@ -1,6 +1,8 @@
 # Oak Stack
 
-A small software delivery lifecycle for Claude Code, as one plugin: `oak`.
+An AI-native development lifecycle (ADLC) for Claude Code, as one plugin: `oak`. You set the direction and approve the result. Agents spec, build, check and ship.
+
+It is driven by people and agents, which makes it different from a software factory. A factory runs on events: a ticket lands and a pipeline starts. With Oak, you start each piece of work, and it comes back to you when there is a decision to make.
 
 Current models don't need to be told how to do the work. They need to know what success is, how you choose between options, and how to check themselves. Oak puts those things in your repo, and gives agents a short path from idea to merged change.
 
@@ -30,6 +32,15 @@ Turn on auto-update: `/plugin` → Marketplaces → `oakstack` → Enable auto-u
 ## Use
 
 `/oak:oak <idea>` finds where the work is and runs the next phase. It stops for you twice: when the spec is ready, and before the merge.
+
+Take `/oak:oak let people export a report as CSV`:
+
+1. Oak reads the repo's goals, principles and architecture, and asks you only what they don't settle. Your answers go in `docs/decisions.md`.
+2. It writes a spec, with tickets if the work is too big for one session. **You approve it.**
+3. It builds, runs the real app to prove the change works, then reviews the code and fixes what the review can prove.
+4. It opens a PR that shows the proof, the risk and how to undo it. **You approve the merge.**
+
+A small, clear change goes straight to step 3.
 
 | Phase | Skill |
 |---|---|
